@@ -60,18 +60,20 @@ export function valida(input) {
 }
 
 /** Costruisce l'email per nodemailer: solo testo, risposta diretta al visitatore. */
-export function componiEmail(dati, { from, to, sito = 'tizianaguerra.art', ora = new Date() } = {}) {
+export function componiEmail(dati, { from, to, sito = 'tizianaguerra.art', ora = new Date(), sospetto } = {}) {
   const quando = new Intl.DateTimeFormat('it-IT', {
     dateStyle: 'long',
     timeStyle: 'short',
     timeZone: 'Europe/Rome',
   }).format(ora);
   const oggetto = dati.oggetto || 'Nuovo messaggio dal sito';
+  // sospetto: { punteggio, motivi } dal filtro antispam, quando il messaggio va solo segnalato
   return {
     from,
     to,
     replyTo: { name: dati.nome, address: dati.email },
-    subject: `[${sito}] ${oggetto} — ${dati.nome}`,
+    subject: `${sospetto ? '[Possibile spam] ' : ''}[${sito}] ${oggetto} — ${dati.nome}`,
+    ...(sospetto && { headers: { 'X-Contatti-Spam': `punteggio=${sospetto.punteggio}` } }),
     text: [
       `Nome: ${dati.nome}`,
       `Email: ${dati.email}`,
@@ -83,6 +85,9 @@ export function componiEmail(dati, { from, to, sito = 'tizianaguerra.art', ora =
       '—',
       `Inviato dal modulo di contatto di ${sito} il ${quando}.`,
       'Per rispondere basta usare "Rispondi": il messaggio arriva direttamente al mittente.',
+      ...(sospetto
+        ? ['', `Filtro antispam: punteggio ${sospetto.punteggio} — ${sospetto.motivi.join('; ')}.`]
+        : []),
     ].join('\n'),
   };
 }
