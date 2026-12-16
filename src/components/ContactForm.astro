@@ -35,6 +35,9 @@ const { action } = Astro.props;
     <span class="field__error" data-error="messaggio"></span>
   </label>
 
+  <!-- Gettone antispam: lo compila lo script con un orario firmato chiesto al servizio (vedi server/contatti/filtro.js) -->
+  <input type="hidden" name="gettone" value="" data-gettone />
+
   <!-- Campo trappola per i bot: nascosto alle persone e agli screen reader -->
   <div class="contact-form__trap" aria-hidden="true">
     <label>Sito web <input name="sito_web" type="text" tabindex="-1" autocomplete="off" /></label>
@@ -189,6 +192,17 @@ const { action } = Astro.props;
     const campoOggetto = form.querySelector<HTMLInputElement>('[data-oggetto]');
     if (oggetto && campoOggetto && !campoOggetto.value) campoOggetto.value = oggetto.slice(0, 150);
 
+    // Gettone antispam: chiesto all'apertura della pagina; se non arriva, il modulo si invia lo stesso.
+    const gettone = form.querySelector<HTMLInputElement>('[data-gettone]');
+    const chiediGettone = () =>
+      fetch(`${form.action.replace(/\/$/, '')}/gettone`, { headers: { Accept: 'application/json' } })
+        .then((r): Promise<{ gettone?: unknown }> => (r.ok ? r.json() : Promise.resolve({})))
+        .then((d) => {
+          if (gettone && typeof d.gettone === 'string') gettone.value = d.gettone;
+        })
+        .catch(() => {});
+    chiediGettone();
+
     const mostraErrori = (errori: Record<string, string>) => {
       form.querySelectorAll<HTMLElement>('[data-error]').forEach((el) => {
         const nome = el.dataset.error!;
@@ -214,6 +228,7 @@ const { action } = Astro.props;
         if (res.ok && dati.ok) {
           mostraErrori({});
           form.reset();
+          chiediGettone(); // per un eventuale secondo messaggio
           status.className = 'contact-form__status is-ok';
           status.textContent = 'Grazie! Il messaggio è stato inviato: riceverai una risposta al più presto.';
         } else if (res.status === 422 && dati.errori) {

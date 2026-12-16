@@ -1,8 +1,9 @@
 /**
  * Micro-servizio del modulo di contatto.
  *
- *   POST /api/contatti   → valida e inoltra il messaggio via AWS SES
- *   GET  /api/salute     → controllo di funzionamento (healthcheck)
+ *   POST /api/contatti          → valida, filtra lo spam e inoltra il messaggio via AWS SES
+ *   GET  /api/contatti/gettone  → orario firmato chiesto dal modulo (JS) all'apertura: vedi filtro.js
+ *   GET  /api/salute            → controllo di funzionamento (healthcheck)
  *
  * Risponde in JSON alle richieste fatte dalla pagina (fetch) e con un redirect alla
  * pagina di conferma/errore quando il modulo viene inviato senza JavaScript.
@@ -11,6 +12,7 @@
 import { createServer } from 'node:http';
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 import nodemailer from 'nodemailer';
+import { creaGettone, leggiFiltro, valutaSpam } from './filtro.js';
 import { componiEmail, leggiConfigurazione, valida } from './lib.js';
 
 const MAX_BODY = 32 * 1024;
@@ -54,7 +56,7 @@ function interpreta(tipo, corpo) {
   throw Object.assign(new Error('formato non supportato'), { status: 415 });
 }
 
-export function creaServer({ config, trasporto, log = console }) {
+export function creaServer({ config, trasporto, filtro = leggiFiltro({}), log = console }) {
   return createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
     const vuoleJson = (req.headers.accept ?? '').includes('application/json');
@@ -71,6 +73,9 @@ export function creaServer({ config, trasporto, log = console }) {
 
     if (url.pathname === '/api/salute') {
       return rispondi(200, { ok: true, modo: config.modo });
+    }
+    if (url.pathname === '/api/contatti/gettone') {
+      return rispondi(200, { gettone: creaGettone(filtro.segreto) });
     }
     if (url.pathname !== '/api/contatti') {
       return rispondi(404, { ok: false, errore: 'Non trovato' });
@@ -98,8 +103,17 @@ export function creaServer({ config, trasporto, log = console }) {
       return rispondi(200, { ok: true }, PAGINA_OK);
     }
 
+    const { punteggio, motivi } = valutaSpam(esito.dati, { gettone: campi.gettone, segreto: filtro.segreto });
+    if (punteggio >= filtro.scarta) {
+      // Nei log solo punteggio e motivi, nessun dato personale.
+      log.info?.(`[contatti] messaggio scartato (punteggio ${punteggio}: ${motivi.join('; ')})`);
+      return rispondi(200, { ok: true }, PAGINA_OK);
+    }
+    const sospetto = punteggio >= filtro.segnala ? { punteggio, motivi } : undefined;
+
     try {
-      const info = await trasporto.sendMail(componiEmail(esito.dati, config));
+      const info = await trasporto.sendMail(componiEmail(esito.dati, { ...config, sospetto }));
+      if (sospetto) log.info?.(`[contatti] messaggio segnalato come possibile spam (punteggio ${punteggio}: ${motivi.join('; ')})`);
       log.info?.(`[contatti] messaggio inoltrato (${config.modo}) id=${info.messageId ?? '—'}`);
       if (config.modo === 'prova') log.info?.(`[contatti] DRY_RUN:\n${info.message}`);
       return rispondi(200, { ok: true }, PAGINA_OK);
@@ -118,7 +132,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error('[contatti] configurazione incompleta:\n  - ' + config.errori.join('\n  - '));
     process.exit(1);
   }
-  const server = creaServer({ config, trasporto: creaTrasporto(config) });
+  const filtro = leggiFiltro();
+  const server = creaServer({ config, trasporto: creaTrasporto(config), filtro });
+  console.info(`[contatti] filtro antispam: segnala da ${filtro.segnala}, scarta da ${filtro.scarta} punti`);
   server.listen(config.porta, () => console.info(`[contatti] in ascolto sulla porta ${config.porta} (modo: ${config.modo})`));
   const chiudi = () => server.close(() => process.exit(0));
   process.on('SIGTERM', chiudi);

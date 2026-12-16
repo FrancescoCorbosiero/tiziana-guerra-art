@@ -172,16 +172,16 @@ La configurazione di nginx è in `deploy/`:
   - gzip;
   - redirect agli indirizzi con "/" finale;
   - pagina 404;
-  - inoltro di `/api/contatti` con un limite di 6 invii al minuto per IP;
+  - inoltro di `/api/contatti` con un limite di 6 invii al minuto per IP (e di `/api/contatti/gettone`, 30 al minuto);
   - log con IP anonimizzati.
 - `snippets/security-headers.conf`: Content-Security-Policy senza `unsafe-inline` per gli script, più gli altri header di sicurezza (HSTS va impostato sul reverse proxy).
 - `snippets/redirects.conf`: vecchi indirizzi WordPress → nuovi. I percorsi `wp-admin`, `wp-login.php`, `xmlrpc.php` e simili rispondono `410 Gone`.
 
-Il reverse proxy davanti deve passare l'IP del visitatore in `X-Forwarded-For`, come fanno Traefik e Caddy di default. Serve al limite anti-abuso del modulo.
+Il reverse proxy davanti deve passare l'IP del visitatore in `X-Forwarded-For`, come fanno Traefik e Caddy di default. Serve al limite anti-abuso del modulo. Dietro Cloudflare nginx usa invece `CF-Connecting-IP` (altrimenti vedrebbe l'IP dei nodi Cloudflare): è affidabile solo se il firewall del VPS accetta traffico web esclusivamente dagli IP di Cloudflare.
 
 ## Modulo di contatto (AWS SES)
 
-Il modulo (`/contatti/`) invia i dati a `server/contatti`, un piccolo servizio Node.js. Il servizio controlla i campi, scarta lo spam (con un campo trappola invisibile) e inoltra il messaggio via **Amazon SES** all'indirizzo `MAIL_TO`. Il "Rispondi" va direttamente al visitatore. Non viene salvato niente sul server.
+Il modulo (`/contatti/`) invia i dati a `server/contatti`, un piccolo servizio Node.js. Il servizio controlla i campi, filtra lo spam (vedi sotto) e inoltra il messaggio via **Amazon SES** all'indirizzo `MAIL_TO`. Il "Rispondi" va direttamente al visitatore. Non viene salvato niente sul server.
 
 Funziona anche senza JavaScript: in quel caso si arriva a `/contatti/inviato/` oppure a `/contatti/errore/`. Il pulsante "Richiedi informazioni" di ogni scheda apre il modulo con l'oggetto già compilato.
 
@@ -199,6 +199,31 @@ Configurazione, nel file `.env` (vedi `.env.example`):
    - **B.** Le credenziali **SMTP** di SES, se WP SMTP usava quelle (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`).
 3. **Sandbox.** Se l'account SES è ancora in sandbox, si può inviare solo a indirizzi verificati. Per questo modulo basta che sia verificato `MAIL_TO`.
 4. **Prova.** Con `DRY_RUN=1` il servizio non invia nulla e scrive il messaggio nei log (`docker compose logs contatti`).
+
+### Filtro antispam
+
+Tutto nel servizio (`server/contatti/filtro.js`): niente CAPTCHA, niente servizi esterni, niente salvato.
+
+- **Campo trappola**: un campo invisibile che compilano solo i bot → messaggio scartato.
+- **Gettone**: all'apertura della pagina lo script del modulo chiede a `/api/contatti/gettone` un orario firmato (HMAC) e lo invia con il messaggio. I bot che inviano il modulo direttamente non ce l'hanno; chi lo invia meno di 3 secondi dopo l'apertura non ha avuto il tempo di scrivere.
+- **Punteggio**: ogni messaggio somma punti per indizi sospetti:
+
+  | Indizio | Punti |
+  |---|---|
+  | gettone assente o non valido (anche chi non ha JavaScript) | 2 |
+  | inviato meno di 3 s dopo l'apertura | 4 |
+  | link nel messaggio: 1 / 2 / 3 o più | 1 / 2 / 4 |
+  | link nel nome o nell'oggetto, codice HTML/BBCode | 4 |
+  | più del 20% delle lettere in alfabeti non latini (cirillico, cinese…) | 4 |
+  | frasi tipiche dello spam (SEO, prestiti, crypto, "Dear website owner", "unsubscribe"…), per gruppo | 2 (max 6) |
+
+  - da **3 punti** il messaggio arriva con **"[Possibile spam]"** all'inizio dell'oggetto e il dettaglio dei punti in fondo al testo: in Gmail basta un filtro su `subject:"Possibile spam"` per spostarlo in un'etichetta;
+  - da **5 punti** non viene inviato; al mittente il modulo risponde comunque "inviato".
+
+  Un messaggio vero senza JavaScript (2 punti) arriva normalmente; con un link viene solo segnalato.
+- **Log**: per ogni messaggio scartato o segnalato i log riportano punteggio e motivi, senza dati personali (`docker compose logs contatti | grep spam`, `… | grep scartato`). Servono a tarare le soglie.
+
+Variabili facoltative nel `.env`: `CONTATTI_SEGRETO` (chiave dei gettoni: senza, se ne crea una a ogni avvio e i moduli aperti prima di un riavvio contano 2 punti), `SPAM_SOGLIA_SEGNALA` (predefinita 3) e `SPAM_SOGLIA_SCARTA` (predefinita 5). Le frasi sono in `PAROLE_SPAM`, in `filtro.js`: se arriva spam con frasi nuove si aggiungono lì, con un caso nei test.
 
 Test del servizio: `cd server/contatti && npm install && npm test`.
 
