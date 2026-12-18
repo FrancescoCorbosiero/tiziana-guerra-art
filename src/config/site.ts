@@ -71,8 +71,10 @@ export const site: SiteConfig = {
   /**
    * Indirizzo a cui il modulo di contatto invia i messaggi: il micro-servizio in
    * server/contatti (inoltro via AWS SES), raggiunto tramite nginx. Vuoto = niente modulo.
+   * Disattivato temporaneamente per lo spam (dicembre 2026): per riattivarlo rimettere
+   * '/api/contatti' e togliere i `return 410` in deploy/nginx.conf.
    */
-  contactFormEndpoint: '/api/contatti',
+  contactFormEndpoint: '',
 
   /** Mostra il prezzo nelle schede quando è indicato nell'opera. */
   mostraPrezzi: true,
