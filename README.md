@@ -181,6 +181,8 @@ Il reverse proxy davanti deve passare l'IP del visitatore in `X-Forwarded-For`, 
 
 ## Modulo di contatto (AWS SES)
 
+> **Disattivato temporaneamente** (dicembre 2026) per lo spam: la pagina Contatti mostra solo i recapiti, "Richiedi informazioni" e "Acquista" aprono l'email precompilata e nginx risponde `410` su `/api/contatti` e `/api/contatti/gettone`, così anche i bot che inviano direttamente all'indirizzo non arrivano al servizio. Per riattivarlo: rimettere `contactFormEndpoint: '/api/contatti'` in `src/config/site.ts` e togliere i due `return 410` da `deploy/nginx.conf`.
+
 Il modulo (`/contatti/`) invia i dati a `server/contatti`, un piccolo servizio Node.js. Il servizio controlla i campi, filtra lo spam (vedi sotto) e inoltra il messaggio via **Amazon SES** all'indirizzo `MAIL_TO`. Il "Rispondi" va direttamente al visitatore. Non viene salvato niente sul server.
 
 Funziona anche senza JavaScript: in quel caso si arriva a `/contatti/inviato/` oppure a `/contatti/errore/`. Il pulsante "Richiedi informazioni" di ogni scheda apre il modulo con l'oggetto già compilato.

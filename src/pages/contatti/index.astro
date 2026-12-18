@@ -23,7 +23,9 @@ const recapiti = candidati.filter((r): r is Recapito => Boolean(r));
 
   <section class="contacts grid-12 container">
     <div class="contacts__main">
-      <h2 class="h3 contacts__title reveal" style="--delay:.3s">Per informazioni e richieste, inviami un messaggio</h2>
+      <h2 class="h3 contacts__title reveal" style="--delay:.3s">
+        {site.contactFormEndpoint ? 'Per informazioni e richieste, inviami un messaggio' : 'Per informazioni e richieste, scrivimi'}
+      </h2>
       {site.contactFormEndpoint && <ContactForm action={site.contactFormEndpoint} />}
     </div>
 
