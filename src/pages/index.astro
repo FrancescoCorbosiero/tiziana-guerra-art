@@ -5,7 +5,7 @@ import { getEntry } from 'astro:content';
 import Carousel from '~/components/Carousel.astro';
 import Marquee from '~/components/Marquee.astro';
 import Parole from '~/components/Parole.astro';
-import { site } from '~/config/site';
+import { firma, site } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import { altOpera, getOpera, getOpereInEvidenza, urlOpera } from '~/lib/opere';
 
@@ -22,7 +22,7 @@ const heroItems = await Promise.all(
       titolo: h.titolo,
       immagine,
       href: opera ? urlOpera(opera) : undefined,
-      alt: opera ? altOpera(opera) : `${h.titolo} — dipinto di ${site.author}`,
+      alt: opera ? altOpera(opera) : `${h.titolo} — dipinto di ${site.pseudonimo}`,
     };
   }),
 );
@@ -30,7 +30,7 @@ const carosello = await getOpereInEvidenza(8);
 const paragrafi = (t: string) => t.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url, inLanguage: 'it-IT' },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, alternateName: site.pseudonimo, url: site.url, inLanguage: 'it-IT' },
   {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -45,7 +45,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Tiziana Guerra Artista Pittrice"
+  titoloCompleto={`${firma} — artista pittrice`}
   description={descrizioneSeo}
   image={heroItems[1]?.immagine ?? heroItems[0]?.immagine}
   jsonLd={jsonLd}

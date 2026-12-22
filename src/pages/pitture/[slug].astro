@@ -5,7 +5,7 @@ import { getEntries, render } from 'astro:content';
 import MasonryGrid from '~/components/MasonryGrid.astro';
 import OverlayClose from '~/components/OverlayClose.astro';
 import Parole from '~/components/Parole.astro';
-import { site } from '~/config/site';
+import { firma, site } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import {
   altOpera,
@@ -100,7 +100,7 @@ const description =
   descrizioneBreve ??
   [`${data.titolo}${data.anno ? ` (${data.anno})` : ''}`, data.tecnica ?? categorie.map((c) => c.data.titolo).join(', '), data.dimensioni]
     .filter(Boolean)
-    .join(' · ') + ` — opera di ${site.author}.`;
+    .join(' · ') + ` — opera di ${firma}.`;
 
 const jsonLd = [
   {
@@ -117,7 +117,7 @@ const jsonLd = [
       height: { '@type': 'Distance', name: dimensioni.altezza },
     }),
     ...(descrizioneBreve && { description: descrizioneBreve }),
-    creator: { '@type': 'Person', '@id': `${site.url}/#artista`, name: site.author, url: site.url },
+    creator: { '@type': 'Person', '@id': `${site.url}/#artista`, name: site.author, alternateName: site.pseudonimo, url: site.url },
   },
   {
     '@context': 'https://schema.org',

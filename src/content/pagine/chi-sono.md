@@ -1,7 +1,7 @@
 ---
 # Testi importati da https://tizianaguerra.art/chi-sono/
 titolo: "Dipingo da sempre. Per me l'arte è vita e rinascita."
-descrizioneSeo: "Tiziana Guerra (Angelart), artista autodidatta: biografia, percorso artistico, premi ed esposizioni."
+descrizioneSeo: "Angelart (Tiziana Guerra), artista autodidatta: biografia, percorso artistico, premi ed esposizioni."
 intro:
   sopratitolo: "Uno stile costruito tra istinto e consapevolezza"
   titolo: "Angelart"
@@ -13,7 +13,7 @@ intro:
   immaginePosizione: "50% 22%"
 biografia:
   sopratitolo: "Biografia artistica"
-  titolo: "Tiziana Guerra (Angelart)"
+  titolo: "Angelart (Tiziana Guerra)"
 evidenza:
   sopratitolo: "Montecarlo, settembre 2024"
   testo: "Nel settembre 2024, con Biancoscuro, vince il premio internazionale NFT BAC Edition a Montecarlo, all’hotel Montecarlo Bay, con l’opera *Chimera*."

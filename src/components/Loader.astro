@@ -2,12 +2,12 @@
 import { site } from '~/config/site';
 
 /*
- * Il loader della prima visita: il nome dell'artista sale lettera per lettera, la pennellata gialla
+ * Il loader della prima visita: il nome d'arte sale lettera per lettera, la pennellata gialla
  * del tema si disegna sotto, poi il sipario crema si alza sulla pagina. Solo CSS (nessuna immagine,
  * nessuna libreria): lo mostra la classe "con-loader" che scripts/loader-gate.js mette in <head>.
  * Il vecchio sito (tema Ginevra) aveva "Meet Ginevra" a lettere e tre foto da 1920px: qui ~1 KB.
  */
-const lettere = [...site.author.toUpperCase()];
+const lettere = [...site.pseudonimo.toUpperCase()];
 ---
 
 <div class="loader" aria-hidden="true">
@@ -50,7 +50,7 @@ const lettere = [...site.author.toUpperCase()];
     padding-inline: var(--gutter);
     font-family: var(--f-display);
     font-weight: 700;
-    font-size: clamp(1.75rem, 0.9rem + 4.4vw, 5rem);
+    font-size: clamp(2.5rem, 1rem + 8vw, 8rem);
     line-height: 0.95;
     letter-spacing: 0.01em;
     color: var(--c-main);

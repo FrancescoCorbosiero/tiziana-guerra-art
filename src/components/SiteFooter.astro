@@ -1,6 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
-import { nav, site } from '~/config/site';
+import { firma, nav, site } from '~/config/site';
 import { altOpera, getCategorieConOpere, getOpere, urlCategoria, urlOpera } from '~/lib/opere';
 
 /*
@@ -8,7 +8,7 @@ import { altOpera, getCategorieConOpere, getOpere, urlCategoria, urlOpera } from
  * 1. la frase dell'artista in grande (le parole si accendono scorrendo) e l'invito a scrivere;
  *    a destra le ultime opere;
  * 2. le colonne: pagine, pitture per categoria, contatti;
- * 3. il nome dell'artista a tutta larghezza (le lettere salgono quando entra nello schermo);
+ * 3. il nome d'arte a tutta larghezza (le lettere salgono quando entra nello schermo);
  * 4. copyright, nota sui diritti delle immagini, credito Alpacode e "Torna su".
  */
 const anno = new Date().getFullYear();
@@ -16,7 +16,7 @@ const [opere, categorie] = await Promise.all([getOpere(), getCategorieConOpere()
 // Le ultime opere: le più recenti nell'ordine della Galleria (numero d'ordine più alto).
 const ultime = [...opere].sort((a, b) => (b.data.ordine ?? 0) - (a.data.ordine ?? 0)).slice(0, 4);
 const { email } = site.contatti;
-const lettere = [...site.author.toUpperCase()];
+const lettere = [...site.pseudonimo.toUpperCase()];
 ---
 
 <footer class="site-footer">
@@ -151,7 +151,7 @@ const lettere = [...site.author.toUpperCase()];
 
   <div class="site-footer__bottom container">
     <p class="site-footer__legal">
-      © {anno} {site.name}. Le opere e le loro immagini sono protette dal diritto d'autore: per riprodurle serve il
+      © {anno} {firma}. Le opere e le loro immagini sono protette dal diritto d'autore: per riprodurle serve il
       permesso dell'artista.
       {
         site.privacyUrl && (
@@ -336,8 +336,9 @@ const lettere = [...site.author.toUpperCase()];
     margin: 0;
     font-family: var(--f-display);
     font-weight: 700;
-    /* riempie esattamente il contenitore: in Syne "TIZIANA GUERRA" è largo 9,92 volte il corpo */
-    font-size: calc(100cqi / 10);
+    /* riempie esattamente il contenitore: in Syne "ANGELART" è largo 6,4 volte il corpo.
+       Se cambia il nome (pseudonimo in site.ts) va ricalcolato il divisore. */
+    font-size: calc(100cqi / 6.45);
     line-height: 0.82;
     letter-spacing: 0;
     color: var(--c-main);

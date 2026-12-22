@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import CategoryFilter from '~/components/CategoryFilter.astro';
 import MasonryGrid from '~/components/MasonryGrid.astro';
 import PageTitle from '~/components/PageTitle.astro';
+import { firma } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import { getCategorieConOpere, getOpere, type CategoriaConOpere } from '~/lib/opere';
 
@@ -21,7 +22,7 @@ const [tutte, categorie] = await Promise.all([getOpere(), getCategorieConOpere()
 
 <BaseLayout
   title={`${categoria.data.titolo} — Pitture`}
-  description={categoria.data.descrizione ?? `Pitture di Tiziana Guerra: ${categoria.data.titolo.toLowerCase()}.`}
+  description={categoria.data.descrizione ?? `Pitture di ${firma}: ${categoria.data.titolo.toLowerCase()}.`}
   image={opere[0]?.data.immagine}
 >
   <PageTitle title={categoria.data.titolo} />

@@ -261,6 +261,7 @@ Correzioni già fatte rispetto al vecchio sito:
   - menu `#221d14`;
   - crema `#f5f4ed`;
   - giallo pennellata `#ffc600`.
+- **Nome d'arte in primo piano** (richiesta della cliente, dicembre 2026): *Angelart* (`pseudonimo` e `logo` in `site.ts`) è il logo, il loader, la grande scritta nel piè di pagina e la firma delle opere. Titoli delle pagine, descrizioni e copyright usano `firma`, cioè "Angelart (Tiziana Guerra)", per restare trovabili con entrambi i nomi. Il sito si chiama sempre Tiziana Guerra Art (`name`). Aggiornate anche le frasi di presentazione in home e il titolo della biografia; biografia e privacy sono invariate.
 - **Header**: come nel tema ne esistono tre varianti. La home ha il menu verticale a destra, Chi sono ha "Menu" che apre il menu a tutto schermo, le altre pagine hanno il menu a sinistra e il logo al centro. Scorrendo compare una barra compatta. Sotto i 1800 px il logo va a sinistra, perché menu e logo centrato non ci stanno.
 - **Differenze volute**:
   - la Galleria è su 3 colonne invece di 2, come chiedevano le direttive iniziali;
@@ -280,7 +281,7 @@ Correzioni già fatte rispetto al vecchio sito:
     - gli anni degli eventi si accendono mentre si leggono.
 
     I dettagli sono in `src/motion/README.md`;
-  - un **loader** leggero (il nome dell'artista e la pennellata) al posto dello spinner del tema, che mostrava ancora la scritta della demo "Meet Ginevra" e tre foto da 1920px. Compare solo alla prima pagina della visita;
+  - un **loader** leggero (il nome d'arte e la pennellata) al posto dello spinner del tema, che mostrava ancora la scritta della demo "Meet Ginevra" e tre foto da 1920px. Compare solo alla prima pagina della visita;
   - un **banner** in cima alle pagine con l'ultimo evento;
   - il **footer** è più ricco:
     - frase dell'artista;

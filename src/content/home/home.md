@@ -1,7 +1,7 @@
 ---
 # Testi importati da https://tizianaguerra.art/
 titolo: "Vita e rinascita"
-descrizioneSeo: "Tiziana Guerra, artista autodidatta italiana. Dipinti dai colori vivaci che trasmettono emozioni positive e rinascita..."
+descrizioneSeo: "Angelart è il nome d’arte di Tiziana Guerra, artista autodidatta italiana. Dipinti dai colori vivaci che trasmettono emozioni positive e rinascita..."
 hero:
   - titolo: "Sotto l'albero del tempo"
     immagine: ../../assets/pagine/sotto-lalbero-del-tempo.png
@@ -9,7 +9,7 @@ hero:
     opera: chimera
 intro:
   titolo: "Dipingo da sempre. L'arte per me è vita e rinascita."
-  testo: "Tiziana Guerra, artista autodidatta italiana. Dipinti dai colori vivaci che trasmettono emozioni positive e rinascita. Scopri le opere ed esplora la galleria."
+  testo: "Angelart è il nome d’arte di Tiziana Guerra, artista autodidatta italiana. Dipinti dai colori vivaci che trasmettono emozioni positive e rinascita. Scopri le opere ed esplora la galleria."
   link:
     testo: "Esplora la Galleria"
     href: /galleria/
@@ -25,10 +25,10 @@ chiSono:
       alt: "Ritratto di Tiziana Guerra"
       posizione: "50% 30%"
     - immagine: ../../assets/pagine/biancoscuro.jpg
-      alt: "Dipinto di Tiziana Guerra: due profili di volti affacciati su un tramonto"
+      alt: "Dipinto di Angelart: due profili di volti affacciati su un tramonto"
   blocchi:
   - titolo: "Chi Sono"
-    testo: "Sono Tiziana Guerra, artista autodidatta. Dipingo da quando ero bambina e per me l'arte è sempre stata vita e rinascita.\n\nIl mio percorso artistico è nato dalla trasformazione delle difficoltà in un cammino di espressione autentica e luminosa."
+    testo: "Sono Tiziana Guerra, in arte Angelart, artista autodidatta. Dipingo da quando ero bambina e per me l'arte è sempre stata vita e rinascita.\n\nIl mio percorso artistico è nato dalla trasformazione delle difficoltà in un cammino di espressione autentica e luminosa."
   - titolo: "La mia Arte"
     testo: "Ogni pennellata è un gesto spontaneo, ogni colore una scelta istintiva.\n\nLe mie opere si caratterizzano per la freschezza cromatica e la capacità di trasmettere emozioni positive. Credo che la bellezza sia un'energia vitale e attraverso i miei dipinti invito chi osserva a riscoprirla.\n\nCollaboro con gallerie, enti pubblici e partecipo a mostre ed esposizioni in tutta Italia."
   eventi:

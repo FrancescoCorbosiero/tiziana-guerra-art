@@ -1,7 +1,7 @@
 ---
 import { Picture, getImage } from 'astro:assets';
 import { getEntry, render } from 'astro:content';
-import { site } from '~/config/site';
+import { firma, site } from '~/config/site';
 import Parole from '~/components/Parole.astro';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import { ancoraAnno, dividiVoce } from '~/lib/eventi';
@@ -18,7 +18,7 @@ const metaEvidenza = operaEvidenza ? metaOpera(operaEvidenza) : '';
 // "Evento / luogo — dettagli" → titolo + dettagli (vedi src/lib/eventi.ts)
 const anni = (eventi?.anni ?? []).map((a) => ({ anno: a.anno, voci: a.voci.map(dividiVoce) }));
 
-const description = descrizioneSeo ?? `Biografia e percorso artistico di ${site.author}.`;
+const description = descrizioneSeo ?? `Biografia e percorso artistico di ${firma}.`;
 
 // Dati strutturati: pagina profilo dell'artista (schema.org ProfilePage → Person).
 const ritratto = intro?.immagine ? await getImage({ src: intro.immagine, width: 625, format: 'jpg' }) : undefined;

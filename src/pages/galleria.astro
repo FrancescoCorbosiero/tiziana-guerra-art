@@ -1,6 +1,7 @@
 ---
 import MasonryGrid from '~/components/MasonryGrid.astro';
 import PageTitle from '~/components/PageTitle.astro';
+import { firma } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import { getOpere } from '~/lib/opere';
 
@@ -9,7 +10,7 @@ const opere = await getOpere();
 
 <BaseLayout
   title="Galleria"
-  description={`Galleria delle opere di Tiziana Guerra: ${opere.map((o) => o.data.titolo).slice(0, 6).join(', ')}…`}
+  description={`Galleria delle opere di ${firma}: ${opere.map((o) => o.data.titolo).slice(0, 6).join(', ')}…`}
   image={opere[0]?.data.immagine}
 >
   <PageTitle title="Galleria" />

@@ -23,7 +23,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   <div class="site-header__inner">
     {variant === 'divided' && <NavLinks label="Menu principale" class="site-header__nav" />}
 
-    <a class="site-logo" href="/" aria-label={`${site.name} — Home`}>{site.logo}</a>
+    <a class="site-logo" href="/" aria-label={`${site.logo}, ${site.author} — Home`}>{site.logo}</a>
 
     {
       variant === 'switch' && (
@@ -61,7 +61,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 <div class="sticky-header" data-sticky-header inert>
   <div class="sticky-header__inner">
     <NavLinks label="Menu principale (barra fissa)" class="sticky-header__nav" />
-    <a class="site-logo sticky-header__logo" href="/" aria-label={`${site.name} — Home`}>{site.logo}</a>
+    <a class="site-logo sticky-header__logo" href="/" aria-label={`${site.logo}, ${site.author} — Home`}>{site.logo}</a>
     <div class="site-actions">
       <button class="search-trigger" type="button" popovertarget="search" aria-label="Cerca tra le opere">
         <span class="search-trigger__text" aria-hidden="true">Cerca</span>
@@ -108,7 +108,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   .site-logo {
     font-family: var(--f-display);
     font-weight: 700;
-    font-size: 1.25rem; /* 20px, logo testuale mobile del tema */
+    font-size: 1.5rem; /* 24px (nel tema 20px): "Angelart" è corto e deve farsi notare */
     line-height: 1;
     text-transform: uppercase;
     color: var(--c-text);
@@ -178,7 +178,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 
   @media (max-width: 479px) {
     .site-logo {
-      font-size: 1.0625rem;
+      font-size: 1.375rem;
     }
   }
 
@@ -204,7 +204,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     }
 
     .site-logo {
-      font-size: 1.875rem; /* 30px */
+      font-size: 2.375rem; /* 38px (nel tema 30px) */
       line-height: 1.1;
     }
 

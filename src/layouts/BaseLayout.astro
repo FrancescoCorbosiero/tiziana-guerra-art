@@ -13,12 +13,14 @@ import Seo from '~/components/Seo.astro';
 import SiteFooter from '~/components/SiteFooter.astro';
 import SiteHeader, { type HeaderVariant } from '~/components/SiteHeader.astro';
 import ToTop from '~/components/ToTop.astro';
-import { site } from '~/config/site';
+import { firma, site } from '~/config/site';
 // Script classico e bloccante per il loader (file esterno con hash: la CSP non ammette script inline)
 import loaderGate from '~/scripts/loader-gate.js?url';
 
 interface Props {
   title?: string;
+  /** Titolo del documento già completo, senza la firma in coda (homepage). */
+  titoloCompleto?: string;
   description?: string;
   image?: ImageMetadata;
   imageAlt?: string;
@@ -48,7 +50,7 @@ const speculationRules = JSON.stringify({
     <Font cssVariable="--font-archivo" preload />
     <Font cssVariable="--font-cormorant" />
     <Seo {...seo} />
-    <meta name="author" content={site.author} />
+    <meta name="author" content={firma} />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
