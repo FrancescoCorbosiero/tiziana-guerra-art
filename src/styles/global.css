@@ -469,6 +469,13 @@ a:focus-visible .brush-inline,
   }
 }
 
+/* Foto che si apre a tutto schermo (ZoomOverlay) */
+.apri-zoom {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+
 /* ---------- Animazioni d'ingresso ----------
    Sopra la piega il movimento è CSS: il primo paint non aspetta mai il JavaScript. Sotto la piega
    lavora il motore di animazioni (src/motion). Fill mode "backwards", come nel core: finita l'intro,
@@ -667,6 +674,9 @@ a:focus-visible .brush-inline,
   .site-footer__nav,
   .site-footer__wordmark,
   .lens,
+  .cursor-label,
+  .passerella__nomi,
+  .passerella__controlli,
   .carousel__controls,
   .cs-events__nav,
   .cs-award__link,
@@ -699,7 +709,8 @@ a:focus-visible .brush-inline,
   .scrub-word,
   [data-wordmark-char],
   [data-kinetic-line],
-  .carousel__track {
+  .carousel__track,
+  .passerella__foto img {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;
@@ -710,6 +721,18 @@ a:focus-visible .brush-inline,
   .carousel__stage {
     height: auto !important;
     position: static !important;
+  }
+
+  /* la passerella: le schede vanno a capo invece di uscire dal foglio */
+  .passerella__track {
+    flex-wrap: wrap;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .passerella__scheda {
+    width: 40mm !important;
+    break-inside: avoid;
   }
 
   /* elementi "appesi" (sticky) di nuovo nel flusso, fondi crema tolti */

@@ -6,7 +6,7 @@ import Parole from '~/components/Parole.astro';
 import ZoomOverlay from '~/components/ZoomOverlay.astro';
 import { site } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import { getModelle } from '~/lib/indossare';
+import { ancoraAbito, getModelle } from '~/lib/indossare';
 import { inlineMarkdown } from '~/lib/inline-md';
 import { altOpera, getOpera, numero, urlOpera } from '~/lib/opere';
 
@@ -130,7 +130,7 @@ const jsonLd = [
         </header>
 
         {m.abiti.map((a, i) => (
-          <article class:list={['ind-abito grid-12', { 'ind-abito--opera': a.opera }]}>
+          <article class:list={['ind-abito grid-12', { 'ind-abito--opera': a.opera }]} id={ancoraAbito(m.id, i)}>
             <div class="ind-abito__info">
               <p class="num" data-reveal>
                 {numero(i)}
@@ -167,6 +167,7 @@ const jsonLd = [
                   type="button"
                   popovertarget={f.id}
                   data-clip
+                  data-cursor="Ingrandisci"
                 >
                   <Picture
                     src={f.immagine}
@@ -224,7 +225,7 @@ const jsonLd = [
   }
 
   <Fragment slot="overlays">
-    {tutte.map((f) => <ZoomOverlay id={f.id} titolo={f.titolo} immagine={f.immagine} alt={f.alt} />)}
+    {tutte.map((f) => <ZoomOverlay gruppo="shooting" id={f.id} titolo={f.titolo} immagine={f.immagine} alt={f.alt} />)}
   </Fragment>
 </BaseLayout>
 

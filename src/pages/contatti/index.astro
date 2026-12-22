@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import ContactForm from '~/components/ContactForm.astro';
 import PageTitle from '~/components/PageTitle.astro';
+import ZoomOverlay from '~/components/ZoomOverlay.astro';
 import { firma, site } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import torreGuida from '~/assets/pagine/la-torre-guida.webp';
@@ -49,19 +50,26 @@ const recapiti = candidati.filter((r): r is Recapito => Boolean(r));
         }
       </dl>
       <figure class="contacts__figure" data-clip>
-        <Picture
-          src={torreGuida}
-          alt="La torre guida — dipinto di Angelart"
-          widths={[480, 720, 1024]}
-          sizes="(min-width: 1440px) 412px, (min-width: 1025px) 30vw, (min-width: 769px) 46vw, calc(100vw - 40px)"
-          formats={['avif', 'webp']}
-          fallbackFormat="jpg"
-          loading="lazy"
-          decoding="async"
-        />
+        <button class="apri-zoom" type="button" popovertarget="zoom-torre" data-cursor="Ingrandisci">
+          <Picture
+            src={torreGuida}
+            alt="La torre guida — dipinto di Angelart"
+            widths={[480, 720, 1024]}
+            sizes="(min-width: 1440px) 412px, (min-width: 1025px) 30vw, (min-width: 769px) 46vw, calc(100vw - 40px)"
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="sr-only">(ingrandisci)</span>
+        </button>
       </figure>
     </aside>
   </section>
+
+  <Fragment slot="overlays">
+    <ZoomOverlay id="zoom-torre" titolo="La torre guida" immagine={torreGuida} alt="La torre guida — dipinto di Angelart" />
+  </Fragment>
 </BaseLayout>
 
 <style>

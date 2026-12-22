@@ -1,6 +1,7 @@
 ---
 import MasonryGrid from '~/components/MasonryGrid.astro';
 import PageTitle from '~/components/PageTitle.astro';
+import Passerella from '~/components/Passerella.astro';
 import { firma } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import { URL_INDOSSARE } from '~/lib/indossare';
@@ -23,6 +24,18 @@ const opere = await getOpere();
   <section class="container listing" aria-label="Tutte le opere">
     <MasonryGrid opere={opere} colonne={3} gutter="normal" eager={3} />
   </section>
+
+  <!-- Dalle tele agli abiti -->
+  <section class="listing-wear" aria-labelledby="listing-wear-title">
+    <div class="container listing-wear__testa">
+      <div>
+        <p class="tagline" data-reveal>Dalle tele agli abiti</p>
+        <h2 class="h2 listing-wear__titolo" id="listing-wear-title" data-split="lines">L’arte da indossare</h2>
+      </div>
+      <a class="btn-text" href={URL_INDOSSARE} data-reveal><span class="brush brush--on">Guarda lo shooting</span></a>
+    </div>
+    <Passerella />
+  </section>
 </BaseLayout>
 
 <style>
@@ -32,5 +45,22 @@ const opere = await getOpere();
 
   .listing {
     padding-top: clamp(56px, 7vw, 120px);
+  }
+
+  .listing-wear {
+    margin-top: clamp(96px, 10vw, 180px);
+  }
+
+  .listing-wear__testa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 40px;
+    margin-bottom: clamp(28px, 3vw, 48px);
+  }
+
+  .listing-wear__titolo {
+    margin-top: 10px;
   }
 </style>

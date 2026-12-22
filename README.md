@@ -131,7 +131,7 @@ abiti:
 ---
 ```
 
-Ogni abito rende al meglio con 1–3 foto, verticali o orizzontali. Con almeno due modelle, in cima compaiono da soli i nomi che portano alle rispettive foto. `bozza: true` nasconde la modella fino a quando è pronta. I testi del progetto e i ringraziamenti sono in `progetto.md`; il riquadro in homepage è alla voce `indossare` di `home.md`.
+Ogni abito rende al meglio con 1–3 foto, verticali o orizzontali. Con almeno due modelle, in cima compaiono da soli i nomi che portano alle rispettive foto. Ogni abito entra da solo anche nella **passerella**, il carosello della home e della Galleria: la prima foto verticale fa da copertina, la seconda compare al passaggio del mouse. Se c'è `opera`, la scheda del quadro mostra l'abito («Dalla tela all’abito»). `bozza: true` nasconde la modella fino a quando è pronta. I testi del progetto e i ringraziamenti sono in `progetto.md`; il riquadro in homepage è alla voce `indossare` di `home.md`.
 
 ### Banner in cima alle pagine
 
@@ -308,9 +308,13 @@ Correzioni già fatte rispetto al vecchio sito:
     - le immagini si aprono come un sipario;
     - il carosello della home diventa una galleria orizzontale guidata dallo scroll;
     - una lente fa vedere da vicino le pennellate nella scheda;
-    - gli anni degli eventi si accendono mentre si leggono.
+    - gli anni degli eventi si accendono mentre si leggono;
+    - un'etichetta segue il puntatore e dice cosa si può fare (Trascina, Guarda, Ingrandisci);
+    - le opere dell'apertura e le foto di "Chi sono" in home si inclinano verso il mouse.
 
     I dettagli sono in `src/motion/README.md`;
+  - la **passerella** (home e Galleria): gli abiti dello shooting in un carosello da trascinare, con i nomi delle modelle per saltare da una all'altra;
+  - le immagini ingrandite dello stesso gruppo (shooting, dettagli di un'opera) si sfogliano con i pulsanti, le frecce ← → o il dito. Si ingrandiscono anche la locandina degli eventi e il dipinto in Contatti;
   - un **loader** leggero (il nome d'arte e la pennellata) al posto dello spinner del tema, che mostrava ancora la scritta della demo "Meet Ginevra" e tre foto da 1920px. Compare solo alla prima pagina della visita;
   - un **banner** in cima alle pagine con l'ultimo evento;
   - il **footer** è più ricco:

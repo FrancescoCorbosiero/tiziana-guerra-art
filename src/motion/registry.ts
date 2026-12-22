@@ -8,6 +8,7 @@
    ============================================================ */
 import type { Effect, LazyEffect } from "./core/kit";
 import * as clip from "./effects/clip";
+import * as cursorLabel from "./effects/cursor-label";
 import * as heroAway from "./effects/hero-away";
 import * as hscroll from "./effects/hscroll";
 import * as kinetic from "./effects/kinetic";
@@ -17,6 +18,7 @@ import * as reveal from "./effects/reveal";
 import * as scrub from "./effects/scrub";
 import * as splitLines from "./effects/split-lines";
 import * as splitWipe from "./effects/split-wipe";
+import * as tilt from "./effects/tilt";
 import * as wordmark from "./effects/wordmark";
 import * as years from "./effects/years";
 
@@ -33,6 +35,8 @@ export const effects: Effect[] = [
   wordmark,
   lens,
   magnetic,
+  tilt,
+  cursorLabel,
 ];
 
 export const lazy: LazyEffect[] = [];

@@ -33,6 +33,7 @@ const passepartout = rapporto < immagine.height / immagine.width;
   <a class="card__link" href={urlOpera(opera)} style={`--vt:${vtName(opera)}`}>
     <div
       class:list={['card__media media zoom', { 'card__media--passepartout': passepartout }]}
+      data-cursor="Guarda"
       style={`aspect-ratio:${passepartout ? `1/${rapporto}` : `${immagine.width}/${immagine.height}`}`}
     >
       <Picture
