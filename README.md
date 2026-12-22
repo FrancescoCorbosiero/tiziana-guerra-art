@@ -189,6 +189,12 @@ Per aggiornare il sito dopo una modifica:
 git pull && docker compose up -d --build
 ```
 
+Le immagini già generate restano nella cache di Docker (circa 100 MB): la prima build è lenta, le successive rielaborano solo le foto nuove o modificate. Se si cambia la qualità delle immagini in `astro.config.mjs`, o se una foto risulta sbagliata, si svuota la cache prima di ricostruire (il comando svuota anche le cache dello stesso tipo degli altri progetti sul server: la loro build successiva sarà solo più lenta):
+
+```bash
+docker builder prune --filter type=exec.cachemount
+```
+
 La configurazione di nginx è in `deploy/`:
 
 - `nginx.conf`:
