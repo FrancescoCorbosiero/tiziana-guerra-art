@@ -117,6 +117,7 @@ docs/                   documentazione di progetto
 - **Slug delle opere**: l'id di un'opera è il nome della sua cartella. Lo slug `soubtrette` (refuso del vecchio sito) resta così per non rompere i link; il titolo invece è corretto.
 - **Ordine delle opere**: il campo `ordine` riproduce l'ordine della Galleria di WordPress.
 - **Indice di ricerca**: `cerca.json` è generato in build. Se cambia la struttura delle opere, va aggiornato anche `src/pages/cerca.json.ts`.
+- **Cache delle immagini in Docker**: il `Dockerfile` conserva `node_modules/.astro/assets` tra una build e l'altra. La chiave di Astro comprende la foto, le misure e il formato, ma **non la qualità** di `astro.config.mjs`: se la si cambia (o si aggiorna `sharp`), va svuotata la cache sul VPS (comando nel README › Deploy) e in locale `node_modules/.astro/assets`.
 - **Immagini in sviluppo**: in dev le immagini vengono generate al volo e sono lente. Per screenshot affidabili usare `npm run build && npm run preview`.
 - **`clip-path` nei keyframes**: scrivere sempre entrambi gli estremi (`from` e `to`). Da `none` a `inset()` il browser non interpola: l'animazione salta a metà.
 - **Lenis e `scroll-padding-top`**: Lenis 1.3 rispetta già lo `scroll-padding-top` di `html` (lo spazio per la barra fissa). Non aggiungere offset a `scrollTo`.
