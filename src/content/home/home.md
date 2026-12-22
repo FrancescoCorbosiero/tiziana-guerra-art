@@ -22,8 +22,9 @@ indossare:
   link:
     testo: "Guarda lo shooting"
     href: /galleria/larte-da-indossare/
-  immagine: ../indossare/linda/kimono-quadri.jpg
-  immagineAlt: "Linda apre le maniche di un kimono dipinto, davanti alla tela astratta con gli stessi colori"
+  immagine: ../indossare/giorgia/notte-blu-specchio.jpg
+  immagineAlt: "Giorgia con un completo blu notte: sulla gonna una luna azzurra e un ramo dipinti"
+  immaginePosizione: "50% 35%"
 frasi:
   - "Artista autodidatta con una passione che nasce dall'infanzia"
   - "Colori vivaci e gesto spontaneo per trasmettere emozioni positive"

@@ -1,6 +1,6 @@
 ---
 nome: Giorgia
-ordine: 2
+ordine: 1
 abiti:
   - titolo: "Completo blu con luna e lago"
     foto:

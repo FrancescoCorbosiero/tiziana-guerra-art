@@ -99,6 +99,8 @@ const home = defineCollection({
           link: z.object({ testo: z.string(), href: z.string() }),
           immagine: image(),
           immagineAlt: z.string().default(''),
+          /** Punto di fuoco del ritaglio orizzontale. */
+          immaginePosizione: posizioneRitaglio,
         })
         .optional(),
       /** Frasi che scorrono in grande. */
@@ -169,6 +171,8 @@ const indossare = defineCollection({
       ideazione: z.object({ ruolo: z.string(), nome: z.string() }),
       immagine: image(),
       immagineAlt: z.string(),
+      /** Punto di fuoco del ritaglio orizzontale (utile con le foto verticali). */
+      immaginePosizione: posizioneRitaglio,
       /** Presentazione del progetto, in grande. */
       testo: z.string(),
       /** Parole che scorrono (tessuti, temi). */
