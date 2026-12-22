@@ -48,6 +48,7 @@ npm run check     # controllo tipi e contenuti
 | `/pitture/categoria/<categoria>/` | Acrilico, Spatola, Caffè | `/portfolio-category/…` |
 | `/pitture/<opera>/` | Scheda: foto su passe-partout con zoom, titolo, descrizione, dimensioni, anno, tecnica, categoria, "Richiedi informazioni" | `/portfolio-item/<opera>/` |
 | `/galleria/` | Tutte le opere su 3 colonne, zoom al passaggio del mouse | `/portfolio/` |
+| `/galleria/larte-da-indossare/` | *L’arte da indossare*: il progetto di abiti tratti dalle opere, con le foto dello shooting divise per modella (`#linda`…) e per abito | — |
 | `/contatti/` | Modulo di contatto (inoltro via AWS SES), email e Instagram | `/contatti-2/` |
 | `/privacy-policy/` | Informativa privacy | `/privacy-policy-3/` |
 
@@ -64,6 +65,9 @@ src/content/
 │       ├── index.md              ← scheda
 │       └── lago-fatato.webp      ← fotografia
 ├── categorie.yaml                ← Acrilico, Spatola, Caffè
+├── indossare/                    ← "L’arte da indossare"
+│   ├── progetto.md               ← testi della pagina
+│   └── linda/                    ← una cartella per modella: index.md + foto
 ├── home/home.md                  ← testi e immagini della homepage
 └── pagine/
     ├── chi-sono.md               ← presentazione, biografia, premio in evidenza, eventi
@@ -109,6 +113,26 @@ Una barra rovesciata a fine riga manda a capo senza aprire un nuovo paragrafo.
 
 Se un campo è sbagliato, ad esempio una categoria inesistente o un'immagine mancante, la build si ferma con un messaggio che indica il file da correggere.
 
+### Aggiungere una modella allo shooting "L’arte da indossare"
+
+1. Crea una cartella in `src/content/indossare/` con il nome, minuscolo (es. `giorgia`), e copia dentro le foto (bastano 3000 px sul lato lungo).
+2. Crea `index.md`:
+
+```markdown
+---
+nome: Giorgia
+ordine: 2
+abiti:
+  - titolo: "Abito lungo “Lago Fatato”"
+    opera: lago-fatato          # facoltativo: mostra la tela accanto all'abito, con il link
+    foto:
+      - immagine: ./lago-fatato-1.jpg
+        alt: "Giorgia con un abito lungo dipinto con alberi e acqua"
+---
+```
+
+Ogni abito rende al meglio con 1–3 foto, verticali o orizzontali. Con almeno due modelle, in cima compaiono da soli i nomi che portano alle rispettive foto. `bozza: true` nasconde la modella fino a quando è pronta. I testi del progetto e i ringraziamenti sono in `progetto.md`; il riquadro in homepage è alla voce `indossare` di `home.md`.
+
 ### Banner in cima alle pagine
 
 È configurato in `src/config/site.ts`, alla voce `annuncio`. Se `testo` è vuoto, il banner mostra da solo l'ultimo evento dell'anno più recente in `chi-sono.md` e porta agli eventi di quell'anno. Così resta aggiornato senza toccare nulla.
@@ -143,7 +167,7 @@ Il file è `src/content/pagine/chi-sono.md`. Il testo sotto il frontmatter è la
         - "Artisti 26"
 ```
 
-Il testo prima della prima lineetta lunga (—) è il titolo della voce. Il resto compare sotto, più piccolo. Se non c'è nessuna lineetta, la voce ha solo il titolo.
+Il testo prima della prima lineetta lunga (—) è il titolo della voce. Il resto compare sotto, più piccolo. Se non c'è nessuna lineetta, la voce ha solo il titolo. Nei dettagli si può mettere un link a una pagina del sito: `[guarda le foto](/galleria/larte-da-indossare/)`.
 
 **Punto di fuoco dei ritagli.** `immaginePosizione` in Chi sono e `posizione` nelle immagini di `chiSono` in home indicano quale punto della foto tenere al centro quando la foto viene ritagliata. Il formato è "orizzontale verticale": ad esempio `"50% 30%"` centra in orizzontale e sposta il ritaglio un po' verso l'alto, così nei ritratti il viso non viene tagliato.
 

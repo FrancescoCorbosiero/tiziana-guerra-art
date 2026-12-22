@@ -3,6 +3,7 @@ import MasonryGrid from '~/components/MasonryGrid.astro';
 import PageTitle from '~/components/PageTitle.astro';
 import { firma } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import { URL_INDOSSARE } from '~/lib/indossare';
 import { getOpere } from '~/lib/opere';
 
 const opere = await getOpere();
@@ -13,7 +14,11 @@ const opere = await getOpere();
   description={`Galleria delle opere di ${firma}: ${opere.map((o) => o.data.titolo).slice(0, 6).join(', ')}…`}
   image={opere[0]?.data.immagine}
 >
-  <PageTitle title="Galleria" />
+  <PageTitle title="Galleria">
+    <p class="listing-link reveal" style="--delay:.35s">
+      <a class="btn-text" href={URL_INDOSSARE}><span class="brush brush--on">L’arte da indossare: lo shooting</span></a>
+    </p>
+  </PageTitle>
 
   <section class="container listing" aria-label="Tutte le opere">
     <MasonryGrid opere={opere} colonne={3} gutter="normal" eager={3} />
@@ -21,6 +26,10 @@ const opere = await getOpere();
 </BaseLayout>
 
 <style>
+  .listing-link {
+    margin: 18px 0 0;
+  }
+
   .listing {
     padding-top: clamp(56px, 7vw, 120px);
   }

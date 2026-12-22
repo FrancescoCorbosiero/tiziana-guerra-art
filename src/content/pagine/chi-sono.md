@@ -71,6 +71,7 @@ eventi:
         - "Selezione Premio Mondiale, Ateneo de Madrid"
         - "Mostra Personale *“Trame di Colore”* / Palazzo Valentini, Roma — 27 marzo"
         - "Selezionata per il primo Grand Prix Internazionale *“World of Art”*, Viareggio — a cura di ArteExpo"
+        - "Shooting fotografico *“L’arte da indossare”* — dicembre, ideazione e direzione artistica — [guarda le foto](/galleria/larte-da-indossare/)"
 ---
 
 Tiziana Guerra è un’artista autodidatta nata a Giussano nel 1972. Cresciuta a Cesano Maderno, manifesta fin dall’infanzia una naturale inclinazione per il disegno e la pittura, coltivando con passione il proprio talento creativo. Dal 1999 risiede a Nova Milanese.

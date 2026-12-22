@@ -1,0 +1,453 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Marquee from '~/components/Marquee.astro';
+import Parole from '~/components/Parole.astro';
+import ZoomOverlay from '~/components/ZoomOverlay.astro';
+import { site } from '~/config/site';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { getModelle } from '~/lib/indossare';
+import { inlineMarkdown } from '~/lib/inline-md';
+import { altOpera, getOpera, numero, urlOpera } from '~/lib/opere';
+
+/*
+ * L'arte da indossare: il progetto (testi in content/indossare/progetto.md) e, per ogni modella,
+ * i suoi abiti. Se l'abito nasce da un'opera del sito, la tela sta accanto alle foto.
+ */
+const progetto = await getEntry('indossare', 'progetto');
+if (!progetto) throw new Error('Manca src/content/indossare/progetto.md');
+const p = progetto.data;
+
+const modelle = await Promise.all(
+  (await getModelle()).map(async (m) => ({
+    id: m.id,
+    nome: m.data.nome,
+    abiti: await Promise.all(
+      m.data.abiti.map(async (a, i) => {
+        const opera = a.opera ? await getOpera(a.opera.id) : undefined;
+        // foto affiancate alla stessa altezza: ognuna è larga in proporzione al suo rapporto (--r)
+        const rapporti = a.foto.map((f) => f.immagine.width / f.immagine.height);
+        const totale = rapporti.reduce((s, r) => s + r, 0);
+        const colonna = opera ? 744 : 967; // larghezza delle foto a 1440px (7 o 9 colonne)
+        const foto = a.foto.map((f, j) => {
+          const r = rapporti[j]!;
+          const quota = Math.min((r / totale) * colonna, r * 760);
+          return {
+            ...f,
+            id: `foto-${m.id}-${i + 1}-${j + 1}`,
+            r,
+            sizes: `(min-width: 1440px) ${Math.round(quota)}px, (min-width: 769px) ${Math.round(quota / 13)}vw, ${r > 1 || (a.foto.length % 2 === 1 && j === a.foto.length - 1) ? 'calc(100vw - 40px)' : '46vw'}`,
+          };
+        });
+        return { titolo: a.titolo, opera, foto, totale };
+      }),
+    ),
+  })),
+);
+const tutte = modelle.flatMap((m) => m.abiti.flatMap((a) => a.foto.map((f) => ({ ...f, titolo: `${m.nome}, ${a.titolo}` }))));
+
+const og = await getImage({ src: p.immagine, width: 1200, format: 'jpg' });
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ImageGallery',
+    name: p.titolo,
+    description: p.testo,
+    url,
+    inLanguage: 'it-IT',
+    image: new URL(og.src, Astro.site).href,
+    creator: { '@type': 'Person', '@id': `${site.url}/#artista`, name: site.author, alternateName: site.pseudonimo, url: site.url },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Galleria', item: new URL('/galleria/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: p.titolo, item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout title={p.titolo} description={p.descrizioneSeo} image={p.immagine} imageAlt={p.immagineAlt} jsonLd={jsonLd}>
+  <!-- Apertura: titolo grande e foto a tutta larghezza del contenitore -->
+  <section class="ind-hero container" aria-labelledby="ind-title">
+    <p class="tagline reveal">{p.sopratitolo}</p>
+    <h1 class="ind-hero__title intro-words" id="ind-title"><Parole testo={p.titolo} /></h1>
+    <figure class="ind-hero__figure">
+      <div class="ind-hero__media cover intro-clip" style="--delay:.35s">
+        <Picture
+          src={p.immagine}
+          alt={p.immagineAlt}
+          widths={[640, 960, 1300, 1900, 2600]}
+          sizes="(min-width: 1380px) 1300px, calc(100vw - 40px)"
+          formats={['avif', 'webp']}
+          fallbackFormat="jpg"
+          priority
+        />
+      </div>
+      <figcaption class="ind-hero__crediti">
+        <span class="tagline">{p.ideazione.ruolo}</span>
+        <strong class="h6">{p.ideazione.nome}</strong>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="ind-progetto container" aria-label="Il progetto">
+    <p class="ind-progetto__testo" data-scrub>{p.testo}</p>
+  </section>
+
+  {p.frasi.length > 0 && <Marquee frasi={p.frasi} />}
+
+  {/* con più modelle: i nomi portano alle loro foto */}
+  {
+    modelle.length > 1 && (
+      <nav class="ind-nav container" aria-label="Modelle">
+        <ul role="list">
+          {modelle.map((m) => (
+            <li>
+              <a class="btn-text" href={`#${m.id}`}>
+                <span class="brush">{m.nome}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+
+  {
+    modelle.map((m) => (
+      <section class="ind-modella container" id={m.id} aria-labelledby={`${m.id}-nome`}>
+        <header class="ind-modella__header">
+          <p class="tagline" data-reveal>
+            Indossa le opere
+          </p>
+          <h2 class="ind-modella__nome" id={`${m.id}-nome`} data-split="lines">
+            {m.nome}
+          </h2>
+        </header>
+
+        {m.abiti.map((a, i) => (
+          <article class:list={['ind-abito grid-12', { 'ind-abito--opera': a.opera }]}>
+            <div class="ind-abito__info">
+              <p class="num" data-reveal>
+                {numero(i)}
+              </p>
+              <h3 class="h4 ind-abito__titolo" data-reveal>
+                {a.titolo}
+              </h3>
+              {a.opera && (
+                <a class="ind-abito__opera" href={urlOpera(a.opera)} data-reveal>
+                  <Picture
+                    src={a.opera.data.immagine}
+                    alt={altOpera(a.opera)}
+                    widths={[400, 640, 960]}
+                    sizes="(min-width: 1440px) 480px, (min-width: 769px) 36vw, calc(100vw - 40px)"
+                    formats={['avif', 'webp']}
+                    fallbackFormat="jpg"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="ind-abito__didascalia">
+                    <span class="tagline">Dalla tela all’abito</span>
+                    <span class="btn-text">
+                      <span class="brush brush--on">Scopri l’opera</span>
+                    </span>
+                  </span>
+                </a>
+              )}
+            </div>
+            <div class="ind-abito__foto" style={`--tot:${a.totale.toFixed(3)}`}>
+              {a.foto.map((f) => (
+                <button
+                  class:list={['ind-foto', { 'ind-foto--larga': f.r > 1 }]}
+                  style={`--r:${f.r.toFixed(4)}`}
+                  type="button"
+                  popovertarget={f.id}
+                  data-clip
+                >
+                  <Picture
+                    src={f.immagine}
+                    alt={f.alt}
+                    widths={[360, 540, 760, 1100, 1500]}
+                    sizes={f.sizes}
+                    formats={['avif', 'webp']}
+                    fallbackFormat="jpg"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="sr-only">(ingrandisci)</span>
+                </button>
+              ))}
+            </div>
+          </article>
+        ))}
+      </section>
+    ))
+  }
+
+  {
+    p.messaggio && (
+      <section class="ind-messaggio bg-cream" aria-label="Il messaggio">
+        <div class="container">
+          <p class="ind-messaggio__testo" data-scrub>
+            {p.messaggio}
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    p.ringraziamenti.length > 0 && (
+      <section class="ind-grazie grid-12 container" aria-labelledby="ind-grazie-title">
+        <h2 class="h2 ind-grazie__titolo" id="ind-grazie-title" data-split="wipe">
+          Grazie
+        </h2>
+        <div class="ind-grazie__testi">
+          {p.ringraziamenti.map((r) => (
+            <p class="text" data-reveal set:html={inlineMarkdown(r)} />
+          ))}
+          <p class="ind-grazie__link" data-reveal>
+            <a class="btn-text" href="/contatti/">
+              <span class="brush brush--on">Richiedi informazioni</span>
+            </a>
+            <a class="btn-text" href="/galleria/">
+              <span class="brush">Torna alla Galleria</span>
+            </a>
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <Fragment slot="overlays">
+    {tutte.map((f) => <ZoomOverlay id={f.id} titolo={f.titolo} immagine={f.immagine} alt={f.alt} />)}
+  </Fragment>
+</BaseLayout>
+
+<style>
+  /* ---------- Apertura ---------- */
+  .ind-hero {
+    padding-top: clamp(24px, 3vw, 48px);
+  }
+
+  .ind-hero__title {
+    margin: 10px 0 clamp(28px, 3.4vw, 52px);
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(2.5rem, 0.9rem + 6.6vw, 7.5rem);
+    line-height: 0.9;
+    text-transform: uppercase;
+    color: #000;
+  }
+
+  .ind-hero__figure {
+    margin: 0;
+  }
+
+  .ind-hero__media {
+    aspect-ratio: 3 / 2;
+  }
+
+  .ind-hero__crediti {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 24px;
+    margin-top: 16px;
+  }
+
+  /* ---------- Il progetto ---------- */
+  .ind-progetto {
+    margin-top: clamp(72px, 9vw, 150px);
+  }
+
+  .ind-progetto__testo,
+  .ind-messaggio__testo {
+    max-width: 30ch;
+    margin: 0;
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 1rem + 2.1vw, 2.75rem);
+    line-height: 1.16;
+    color: var(--c-text);
+    text-wrap: pretty;
+  }
+
+  :global(.marquee) {
+    margin-top: clamp(72px, 9vw, 150px);
+  }
+
+  .ind-nav {
+    margin-top: clamp(56px, 6vw, 100px);
+  }
+
+  .ind-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 40px;
+  }
+
+  /* ---------- Una modella, i suoi abiti ---------- */
+  .ind-modella {
+    margin-top: clamp(80px, 9vw, 150px);
+  }
+
+  .ind-modella__nome {
+    margin: 6px 0 0;
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(3rem, 1rem + 9vw, 10rem);
+    line-height: 0.9;
+    text-transform: uppercase;
+    color: var(--c-text);
+  }
+
+  .ind-abito {
+    display: grid;
+    gap: 24px;
+    margin-top: clamp(48px, 5vw, 80px);
+    padding-top: 18px;
+    border-top: 1px solid var(--c-text);
+  }
+
+  .ind-abito__titolo {
+    margin: 8px 0 0;
+  }
+
+  .ind-abito__opera {
+    display: block;
+    margin-top: 24px;
+  }
+
+  .ind-abito__opera :global(img) {
+    width: 100%;
+  }
+
+  .ind-abito__didascalia {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 20px;
+    margin-top: 14px;
+  }
+
+  .ind-abito__foto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* telefono: verticali a coppie, quella che resta sola e le orizzontali a tutta larghezza */
+  .ind-foto {
+    flex: 1 1 40%;
+    padding: 0;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+
+  .ind-foto--larga {
+    flex-basis: 100%;
+  }
+
+  .ind-foto :global(img) {
+    width: 100%;
+    aspect-ratio: var(--r);
+    object-fit: cover;
+    transition: transform var(--t-slow) var(--ease-out);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .ind-foto:hover :global(img) {
+      transform: scale(1.03);
+    }
+  }
+
+  @media (min-width: 769px) {
+    .ind-abito {
+      row-gap: 0;
+      align-items: start;
+    }
+
+    .ind-abito__info {
+      grid-column: 1 / span 3;
+    }
+
+    /* stessa altezza per tutte, al massimo 760px: una foto sola non diventa enorme */
+    .ind-abito__foto {
+      grid-column: 4 / span 9;
+      flex-wrap: nowrap;
+      width: 100%;
+      max-width: calc(var(--tot) * 760px);
+      gap: var(--grid-gap);
+    }
+
+    .ind-foto,
+    .ind-foto--larga {
+      flex: var(--r) 1 0;
+      min-width: 0;
+    }
+
+    .ind-abito--opera .ind-abito__info {
+      grid-column: 1 / span 5;
+    }
+
+    .ind-abito--opera .ind-abito__foto {
+      grid-column: 6 / span 7;
+    }
+  }
+
+  @media (min-width: 1025px) {
+    .ind-abito__info {
+      position: sticky;
+      top: calc(var(--sticky-h) + 24px);
+    }
+  }
+
+  /* ---------- Il messaggio, i ringraziamenti ---------- */
+  .ind-messaggio {
+    margin-top: clamp(96px, 10vw, 180px);
+    padding-block: clamp(72px, 9vw, 150px);
+  }
+
+  .ind-grazie {
+    display: grid;
+    gap: 24px;
+    margin-top: clamp(72px, 8vw, 130px);
+  }
+
+  .ind-grazie__testi {
+    max-width: 62ch;
+  }
+
+  .ind-grazie__testi .text {
+    margin: 0 0 18px;
+  }
+
+  .ind-grazie__testi .text :global(strong) {
+    font-weight: 600;
+    color: var(--c-text);
+  }
+
+  .ind-grazie__link {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    margin: 32px 0 0;
+  }
+
+  @media (min-width: 769px) {
+    .ind-grazie__titolo {
+      grid-column: 1 / span 5;
+    }
+
+    .ind-grazie__testi {
+      grid-column: 6 / span 7;
+    }
+  }
+</style>

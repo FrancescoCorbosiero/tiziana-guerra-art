@@ -111,5 +111,9 @@ export const nav: NavItem[] = [
     ],
   },
   { label: 'Contatti', href: '/contatti/' },
-  { label: 'Galleria', href: '/galleria/' },
+  {
+    label: 'Galleria',
+    href: '/galleria/',
+    children: [{ label: 'L’arte da indossare', href: '/galleria/larte-da-indossare/' }],
+  },
 ];

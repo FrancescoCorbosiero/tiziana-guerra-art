@@ -34,6 +34,17 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
                 <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                   <span class="brush">{item.label}</span>
                 </a>
+                {item.children?.length ? (
+                  <ul role="list" class="switch-nav__sub">
+                    {item.children.map((child) => (
+                      <li>
+                        <a href={child.href}>
+                          <span class="brush-inline">{child.label}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -267,6 +278,11 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
       gap: 5px;
     }
 
+    .switch-nav .switch-nav__sub {
+      gap: 2px;
+      margin: 4px 0 6px;
+    }
+
     .switch-nav a {
       display: inline-block;
       font-family: var(--f-display);
@@ -275,6 +291,14 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
       line-height: 1.158;
       text-transform: uppercase;
       color: var(--c-text);
+    }
+
+    .switch-nav .switch-nav__sub a {
+      font-family: var(--f-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 1.25rem;
+      text-transform: none;
     }
 
     /* come nel tema: in home niente "Cerca" in alto (c'è nella barra che compare scorrendo) */

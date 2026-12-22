@@ -190,8 +190,8 @@ import OverlayClose from './OverlayClose.astro';
       const termini = q.split(/\s+/);
       const trovate = indice.filter((v) => termini.every((t) => v.s.includes(t)));
       status.textContent = trovate.length
-        ? `${trovate.length} ${trovate.length === 1 ? 'opera trovata' : 'opere trovate'}`
-        : 'Nessuna opera trovata';
+        ? `${trovate.length} ${trovate.length === 1 ? 'risultato' : 'risultati'}`
+        : 'Nessun risultato';
       results.replaceChildren(
         ...trovate.slice(0, 30).map((v, i) => {
           const li = document.createElement('li');

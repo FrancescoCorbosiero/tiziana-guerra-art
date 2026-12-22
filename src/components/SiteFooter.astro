@@ -11,6 +11,11 @@ import { altOpera, getCategorieConOpere, getOpere, urlCategoria, urlOpera } from
  * 3. il nome d'arte a tutta larghezza (le lettere salgono quando entra nello schermo);
  * 4. copyright, nota sui diritti delle immagini, credito Alpacode e "Torna su".
  */
+// Le categorie hanno già la loro colonna: tra le sottovoci del menu restano le altre pagine.
+const pagine = nav.flatMap(({ label, href, children = [] }) => [
+  { label, href },
+  ...children.filter((c) => !c.href.startsWith('/pitture/categoria/')),
+]);
 const anno = new Date().getFullYear();
 const [opere, categorie] = await Promise.all([getOpere(), getCategorieConOpere()]);
 // Le ultime opere: le più recenti nell'ordine della Galleria (numero d'ordine più alto).
@@ -70,7 +75,7 @@ const lettere = [...site.pseudonimo.toUpperCase()];
       <h2 class="site-footer__title" id="footer-esplora">Esplora</h2>
       <ul role="list">
         {
-          nav.map((item) => (
+          pagine.map((item) => (
             <li>
               <a href={item.href}>{item.label}</a>
             </li>

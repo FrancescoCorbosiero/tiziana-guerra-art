@@ -15,6 +15,15 @@ intro:
     href: /galleria/
   immagine: ../../assets/pagine/evento-premiazione.png
   immagineAlt: "Tiziana Guerra sul palco durante una premiazione, con una sua opera proiettata sullo schermo"
+indossare:
+  sopratitolo: "Shooting fotografico"
+  titolo: "L’arte da indossare"
+  testo: "Un progetto nato per promuovere le mie opere su tela, trasformandole in esclusivi abiti artistici realizzati in seta, raso duchesse, organza e tulle, dove arte e moda si fondono in un’unica espressione creativa."
+  link:
+    testo: "Guarda lo shooting"
+    href: /galleria/larte-da-indossare/
+  immagine: ../indossare/linda/kimono-quadri.jpg
+  immagineAlt: "Linda apre le maniche di un kimono dipinto, davanti alla tela astratta con gli stessi colori"
 frasi:
   - "Artista autodidatta con una passione che nasce dall'infanzia"
   - "Colori vivaci e gesto spontaneo per trasmettere emozioni positive"
@@ -73,4 +82,5 @@ chiSono:
           - "Premio Amare con l'Arte, Castel Madama"
           - "Artisti 26"
           - "Selezione Premio Mondiale, Ateneo de Madrid"
+          - "Shooting fotografico “L’arte da indossare”"
 ---

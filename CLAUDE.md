@@ -39,7 +39,8 @@ Node ≥ 22.23.4, consigliato 24 (`.nvmrc`). La CI (`.github/workflows/ci.yml`) 
 src/
   config/site.ts        impostazioni: email, social, pseudonimo, menu, opera del menu a tutto schermo…
   content.config.ts     schema dei contenuti (zod): se un campo è sbagliato la build si ferma
-  content/              opere/<slug>/index.md + foto, categorie.yaml, home/home.md, pagine/*.md
+  content/              opere/<slug>/index.md + foto, categorie.yaml, home/home.md, pagine/*.md,
+                        indossare/ (progetto.md e una cartella per modella: "L'arte da indossare")
   layouts/BaseLayout    <head>, loader, banner, header (3 varianti), piè di pagina, overlay (menu, ricerca), "Torna su"
   components/           un componente per ogni blocco del tema (header, carosello, masonry, marquee…),
                         più Loader, Annuncio (banner), Parole (titoli divisi in parole per l'intro)
@@ -161,6 +162,7 @@ Attenzione: l’email in `site.ts` è solo quella **mostrata** sul sito. I messa
 | Tipo | Dove | Note |
 |---|---|---|
 | **Contenuto** | `src/content/opere/<slug>/index.md` + foto | Una cartella per opera: il nome della cartella è l'URL `/pitture/<slug>/` |
+| | `src/content/indossare/` | "L’arte da indossare": `progetto.md` (testi) e una cartella per modella con `index.md` + foto (vedi README) |
 | | `src/content/categorie.yaml` | Categorie (Acrilico, Spatola, Caffè) |
 | | `src/content/home/home.md` | Testi e immagini della homepage |
 | | `src/content/pagine/chi-sono.md`, `privacy-policy.md` | Biografia, eventi anno per anno, privacy |
