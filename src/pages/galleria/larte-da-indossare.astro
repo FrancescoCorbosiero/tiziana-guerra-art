@@ -76,7 +76,7 @@ const jsonLd = [
     <p class="tagline reveal">{p.sopratitolo}</p>
     <h1 class="ind-hero__title intro-words" id="ind-title"><Parole testo={p.titolo} /></h1>
     <figure class="ind-hero__figure">
-      <div class="ind-hero__media cover intro-clip" style="--delay:.35s">
+      <div class="ind-hero__media cover intro-clip" style={`--delay:.35s;${p.immaginePosizione ? `--pos:${p.immaginePosizione}` : ''}`}>
         <Picture
           src={p.immagine}
           alt={p.immagineAlt}

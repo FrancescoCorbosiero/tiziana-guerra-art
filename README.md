@@ -131,7 +131,7 @@ abiti:
 ---
 ```
 
-Ogni abito rende al meglio con 1–3 foto, verticali o orizzontali. Con almeno due modelle, in cima compaiono da soli i nomi che portano alle rispettive foto. Ogni abito entra da solo anche nella **passerella**, il carosello della home e della Galleria: la prima foto verticale fa da copertina, la seconda compare al passaggio del mouse. Se c'è `opera`, la scheda del quadro mostra l'abito («Dalla tela all’abito»). `bozza: true` nasconde la modella fino a quando è pronta. I testi del progetto e i ringraziamenti sono in `progetto.md`; il riquadro in homepage è alla voce `indossare` di `home.md`.
+Ogni abito rende al meglio con 1–3 foto, verticali o orizzontali. Con almeno due modelle, in cima compaiono da soli i nomi che portano alle rispettive foto. Ogni abito entra da solo anche nella **passerella**, il carosello della home e della Galleria: la prima foto verticale fa da copertina, la seconda compare al passaggio del mouse. Se c'è `opera`, la scheda del quadro mostra l'abito («Dalla tela all’abito»). `bozza: true` nasconde la modella fino a quando è pronta. I testi del progetto e i ringraziamenti sono in `progetto.md`; il riquadro in homepage è alla voce `indossare` di `home.md`. In entrambi `immaginePosizione` (es. `"50% 33%"`) sceglie la parte da tenere quando la foto è verticale.
 
 ### Banner in cima alle pagine
 

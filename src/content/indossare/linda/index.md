@@ -1,6 +1,6 @@
 ---
 nome: Linda
-ordine: 1
+ordine: 2
 abiti:
   - titolo: "Abito lungo “Verticale e Infinito”"
     opera: verticale-e-infinito

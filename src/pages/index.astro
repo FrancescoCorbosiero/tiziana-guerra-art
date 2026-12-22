@@ -130,7 +130,15 @@ const jsonLd = [
   {
     indossare && (
       <section class="wear grid-12 container" aria-labelledby="wear-title">
-        <a class="wear__media cover" href={indossare.link.href} tabindex="-1" aria-hidden="true" data-clip data-cursor="Guarda">
+        <a
+          class="wear__media cover"
+          href={indossare.link.href}
+          style={indossare.immaginePosizione ? `--pos:${indossare.immaginePosizione}` : undefined}
+          tabindex="-1"
+          aria-hidden="true"
+          data-clip
+          data-cursor="Guarda"
+        >
           <Picture
             src={indossare.immagine}
             alt={indossare.immagineAlt}

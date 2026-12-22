@@ -7,8 +7,9 @@ descrizioneSeo: "L’arte da indossare: le opere di Angelart (Tiziana Guerra) di
 ideazione:
   ruolo: "Ideazione e direzione artistica"
   nome: "Tiziana Guerra – Angelart"
-immagine: ./linda/kimono-atelier.jpg
-immagineAlt: "Linda indossa un kimono dipinto con fiocco nero, circondata dalle tele di Angelart, su un tappeto rosso"
+immagine: ./giorgia/kimono-quadri.jpg
+immagineAlt: "Giorgia tra le tele di Angelart con un kimono dipinto: cielo giallo e lilla, alberi e uccelli in volo"
+immaginePosizione: "50% 33%"
 testo: "Un progetto nato per promuovere le mie opere su tela, trasformandole in esclusivi abiti artistici realizzati in seta, raso duchesse, organza e tulle, dove arte e moda si fondono in un’unica espressione creativa."
 frasi:
   - "Seta, raso duchesse, organza e tulle"
