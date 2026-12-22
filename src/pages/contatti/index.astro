@@ -2,7 +2,7 @@
 import { Picture } from 'astro:assets';
 import ContactForm from '~/components/ContactForm.astro';
 import PageTitle from '~/components/PageTitle.astro';
-import { site } from '~/config/site';
+import { firma, site } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import torreGuida from '~/assets/pagine/la-torre-guida.webp';
 
@@ -18,7 +18,7 @@ const candidati: (Recapito | undefined)[] = [
 const recapiti = candidati.filter((r): r is Recapito => Boolean(r));
 ---
 
-<BaseLayout title="Contatti" description={`Per informazioni e richieste sulle opere di ${site.author}, inviami un messaggio.`}>
+<BaseLayout title="Contatti" description={`Per informazioni e richieste sulle opere di ${firma}, inviami un messaggio.`}>
   <PageTitle title="Contatti" />
 
   <section class="contacts grid-12 container">
@@ -51,7 +51,7 @@ const recapiti = candidati.filter((r): r is Recapito => Boolean(r));
       <figure class="contacts__figure" data-clip>
         <Picture
           src={torreGuida}
-          alt="La torre guida — dipinto di Tiziana Guerra"
+          alt="La torre guida — dipinto di Angelart"
           widths={[480, 720, 1024]}
           sizes="(min-width: 1440px) 412px, (min-width: 1025px) 30vw, (min-width: 769px) 46vw, calc(100vw - 40px)"
           formats={['avif', 'webp']}

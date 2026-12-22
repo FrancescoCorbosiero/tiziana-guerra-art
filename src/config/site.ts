@@ -1,8 +1,9 @@
 export interface SiteConfig {
   name: string;
+  /** Testo del logo nell'header. */
   logo: string;
   author: string;
-  /** Nome d'arte (dati strutturati schema.org: alternateName). */
+  /** Nome d'arte: loader, scritta nel piè di pagina, crediti delle opere, titoli delle pagine. */
   pseudonimo: string;
   url: string;
   locale: string;
@@ -40,7 +41,7 @@ export interface SiteConfig {
  */
 export const site: SiteConfig = {
   name: 'Tiziana Guerra Art',
-  logo: 'Tiziana Guerra Art',
+  logo: 'Angelart',
   author: 'Tiziana Guerra',
   pseudonimo: 'Angelart',
   url: 'https://tizianaguerra.art',
@@ -50,7 +51,7 @@ export const site: SiteConfig = {
   tagline: "L'arte per me è vita e rinascita.",
   footerTagline: "Per me l'arte è vita e rinascita.",
   description:
-    'Tiziana Guerra, artista autodidatta italiana. Dipinti dai colori vivaci che trasmettono emozioni positive e rinascita.',
+    'Angelart è il nome d’arte di Tiziana Guerra, artista autodidatta italiana. Dipinti dai colori vivaci che trasmettono emozioni positive e rinascita.',
 
   contatti: {
     email: 'forevertizzy@gmail.com',
@@ -92,6 +93,9 @@ export const site: SiteConfig = {
   },
 };
 
+/** Nome d'arte e nome anagrafico insieme: titoli e descrizioni per i motori di ricerca, copyright. */
+export const firma = `${site.pseudonimo} (${site.author})`;
+
 export type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
 
 /** Menu principale (stesse voci del sito WordPress). */
@@ -107,5 +111,9 @@ export const nav: NavItem[] = [
     ],
   },
   { label: 'Contatti', href: '/contatti/' },
-  { label: 'Galleria', href: '/galleria/' },
+  {
+    label: 'Galleria',
+    href: '/galleria/',
+    children: [{ label: 'L’arte da indossare', href: '/galleria/larte-da-indossare/' }],
+  },
 ];

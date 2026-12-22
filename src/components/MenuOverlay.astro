@@ -23,6 +23,17 @@ const opera = await getOpera(site.operaMenu);
               <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                 {item.label}
               </a>
+              {item.children?.length ? (
+                <ul role="list" class="menu-list__sub">
+                  {item.children.map((child) => (
+                    <li>
+                      <a href={child.href} aria-current={path.startsWith(child.href) ? 'page' : undefined}>
+                        {child.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </li>
           ))
         }
@@ -64,11 +75,11 @@ const opera = await getOpera(site.operaMenu);
     padding: var(--header-h) var(--gutter) 40px;
   }
 
-  .menu-list li {
+  .menu-list > li {
     margin: 0 0 25px;
   }
 
-  .menu-list li:last-child {
+  .menu-list > li:last-child {
     margin: 0;
   }
 
@@ -87,6 +98,31 @@ const opera = await getOpera(site.operaMenu);
   .menu-list a:is(:hover, :focus-visible, [aria-current='page']) {
     font-family: var(--f-serif);
     font-weight: 400;
+  }
+
+  /* sottovoci: piccole, sotto la voce su telefono e accanto da desktop (non allungano il menu) */
+  .menu-list__sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 22px;
+    margin-top: 6px;
+  }
+
+  .menu-list .menu-list__sub a {
+    padding-block: 4px;
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.375rem;
+    line-height: 1.1;
+    text-transform: none;
+  }
+
+  .menu-list .menu-list__sub a:is(:hover, :focus-visible, [aria-current='page']) {
+    text-decoration: underline;
+    text-decoration-color: var(--c-accent);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.2em;
   }
 
   .menu-overlay__image {
@@ -122,8 +158,16 @@ const opera = await getOpera(site.operaMenu);
       padding-left: max(var(--gutter), calc((100% - 1300px) / 2));
     }
 
-    .menu-list li {
+    .menu-list > li {
+      display: flex;
+      align-items: center;
+      gap: 28px;
       margin-bottom: 18px;
+    }
+
+    .menu-list__sub {
+      display: grid;
+      margin-top: 0;
     }
 
     .menu-list a {

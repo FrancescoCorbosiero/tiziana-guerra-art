@@ -90,6 +90,17 @@ const home = defineCollection({
         immagine: image().optional(),
         immagineAlt: z.string().default(''),
       }),
+      /** Riquadro che porta al progetto "L'arte da indossare" (facoltativo). */
+      indossare: z
+        .object({
+          sopratitolo: z.string().optional(),
+          titolo: z.string(),
+          testo: z.string(),
+          link: z.object({ testo: z.string(), href: z.string() }),
+          immagine: image(),
+          immagineAlt: z.string().default(''),
+        })
+        .optional(),
       /** Frasi che scorrono in grande. */
       frasi: z.array(z.string()).default([]),
       chiSono: z.object({
@@ -147,4 +158,56 @@ const pagine = defineCollection({
     }),
 });
 
-export const collections = { opere, categorie, home, pagine };
+/** L'ARTE DA INDOSSARE — testi della pagina del progetto (src/content/indossare/progetto.md). */
+const indossare = defineCollection({
+  loader: glob({ pattern: 'progetto.md', base: './src/content/indossare' }),
+  schema: ({ image }) =>
+    z.object({
+      sopratitolo: z.string(),
+      titolo: z.string(),
+      descrizioneSeo: z.string().optional(),
+      ideazione: z.object({ ruolo: z.string(), nome: z.string() }),
+      immagine: image(),
+      immagineAlt: z.string(),
+      /** Presentazione del progetto, in grande. */
+      testo: z.string(),
+      /** Parole che scorrono (tessuti, temi). */
+      frasi: z.array(z.string()).default([]),
+      /** Il messaggio della collezione dedicata alle donne. */
+      messaggio: z.string().optional(),
+      /** Ammessi *corsivo* e **grassetto**. */
+      ringraziamenti: z.array(z.string()).default([]),
+    }),
+});
+
+/**
+ * MODELLE — una cartella per modella: src/content/indossare/<nome>/index.md + fotografie.
+ * Il nome della cartella diventa l'ancora: /galleria/larte-da-indossare/#linda
+ */
+const modelle = defineCollection({
+  loader: glob({
+    pattern: '*/index.md',
+    base: './src/content/indossare',
+    generateId: ({ entry }) => entry.replace(/\/index\.md$/, ''),
+  }),
+  schema: ({ image }) =>
+    z.object({
+      nome: z.string(),
+      ordine: z.number().default(100),
+      /** Un abito per voce, con le sue foto (da 1 a 3 rendono al meglio). */
+      abiti: z
+        .array(
+          z.object({
+            titolo: z.string(),
+            /** L'opera del sito da cui nasce l'abito: compare accanto alle foto, con il link alla scheda. */
+            opera: reference('opere').optional(),
+            foto: z.array(z.object({ immagine: image(), alt: z.string() })).min(1),
+          }),
+        )
+        .min(1),
+      /** Le bozze sono visibili solo in sviluppo (npm run dev). */
+      bozza: z.boolean().default(false),
+    }),
+});
+
+export const collections = { opere, categorie, home, pagine, indossare, modelle };

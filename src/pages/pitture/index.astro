@@ -2,6 +2,7 @@
 import CategoryFilter from '~/components/CategoryFilter.astro';
 import MasonryGrid from '~/components/MasonryGrid.astro';
 import PageTitle from '~/components/PageTitle.astro';
+import { firma } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import { getCategorieConOpere, getOpere } from '~/lib/opere';
 
@@ -10,7 +11,7 @@ const [opere, categorie] = await Promise.all([getOpere(), getCategorieConOpere()
 
 <BaseLayout
   title="Pitture"
-  description="Pitture di Tiziana Guerra: acrilico, spatola e tecniche miste. Scopri le opere e richiedi informazioni."
+  description={`Pitture di ${firma}: acrilico, spatola e tecniche miste. Scopri le opere e richiedi informazioni.`}
   image={opere[0]?.data.immagine}
 >
   <PageTitle title="Pitture" />

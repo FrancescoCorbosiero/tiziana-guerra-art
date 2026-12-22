@@ -3,9 +3,9 @@ import type { GetStaticPaths } from 'astro';
 import { Picture, getImage } from 'astro:assets';
 import { getEntries, render } from 'astro:content';
 import MasonryGrid from '~/components/MasonryGrid.astro';
-import OverlayClose from '~/components/OverlayClose.astro';
+import ZoomOverlay from '~/components/ZoomOverlay.astro';
 import Parole from '~/components/Parole.astro';
-import { site } from '~/config/site';
+import { firma, site } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import {
   altOpera,
@@ -100,7 +100,7 @@ const description =
   descrizioneBreve ??
   [`${data.titolo}${data.anno ? ` (${data.anno})` : ''}`, data.tecnica ?? categorie.map((c) => c.data.titolo).join(', '), data.dimensioni]
     .filter(Boolean)
-    .join(' · ') + ` — opera di ${site.author}.`;
+    .join(' · ') + ` — opera di ${firma}.`;
 
 const jsonLd = [
   {
@@ -117,7 +117,7 @@ const jsonLd = [
       height: { '@type': 'Distance', name: dimensioni.altezza },
     }),
     ...(descrizioneBreve && { description: descrizioneBreve }),
-    creator: { '@type': 'Person', '@id': `${site.url}/#artista`, name: site.author, url: site.url },
+    creator: { '@type': 'Person', '@id': `${site.url}/#artista`, name: site.author, alternateName: site.pseudonimo, url: site.url },
   },
   {
     '@context': 'https://schema.org',
@@ -294,23 +294,7 @@ const jsonLd = [
   <Fragment slot="overlays">
     {
       [{ immagine: data.immagine, alt: altOpera(opera) }, ...data.dettagli].map((img, i) => (
-        <div id={`zoom-${i}`} popover class="overlay zoom-overlay" role="dialog" aria-label={`${data.titolo}: immagine ingrandita`}>
-          <div class="overlay__bar zoom-overlay__bar">
-            <span class="h6 zoom-overlay__title">{data.titolo}</span>
-            <OverlayClose target={`zoom-${i}`} />
-          </div>
-          <Picture
-            class="zoom-overlay__img"
-            src={img.immagine}
-            alt={img.alt ?? data.titolo}
-            widths={[1200, 1800, 2600]}
-            sizes="100vw"
-            formats={['avif', 'webp']}
-            fallbackFormat="jpg"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
+        <ZoomOverlay id={`zoom-${i}`} titolo={data.titolo} immagine={img.immagine} alt={img.alt ?? data.titolo} />
       ))
     }
   </Fragment>
@@ -538,34 +522,5 @@ const jsonLd = [
       position: sticky;
       top: calc(var(--sticky-h) + 32px);
     }
-  }
-
-  /* Zoom a tutto schermo */
-  .zoom-overlay:popover-open {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .zoom-overlay__bar {
-    justify-content: space-between;
-  }
-
-  .zoom-overlay__title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .zoom-overlay :global(picture) {
-    display: contents;
-  }
-
-  .zoom-overlay :global(.zoom-overlay__img) {
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    padding: 0 var(--gutter) var(--gutter);
   }
 </style>

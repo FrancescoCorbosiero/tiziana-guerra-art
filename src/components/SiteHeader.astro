@@ -23,7 +23,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   <div class="site-header__inner">
     {variant === 'divided' && <NavLinks label="Menu principale" class="site-header__nav" />}
 
-    <a class="site-logo" href="/" aria-label={`${site.name} — Home`}>{site.logo}</a>
+    <a class="site-logo" href="/" aria-label={`${site.logo}, ${site.author} — Home`}>{site.logo}</a>
 
     {
       variant === 'switch' && (
@@ -34,6 +34,17 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
                 <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                   <span class="brush">{item.label}</span>
                 </a>
+                {item.children?.length ? (
+                  <ul role="list" class="switch-nav__sub">
+                    {item.children.map((child) => (
+                      <li>
+                        <a href={child.href}>
+                          <span class="brush-inline">{child.label}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -61,7 +72,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 <div class="sticky-header" data-sticky-header inert>
   <div class="sticky-header__inner">
     <NavLinks label="Menu principale (barra fissa)" class="sticky-header__nav" />
-    <a class="site-logo sticky-header__logo" href="/" aria-label={`${site.name} — Home`}>{site.logo}</a>
+    <a class="site-logo sticky-header__logo" href="/" aria-label={`${site.logo}, ${site.author} — Home`}>{site.logo}</a>
     <div class="site-actions">
       <button class="search-trigger" type="button" popovertarget="search" aria-label="Cerca tra le opere">
         <span class="search-trigger__text" aria-hidden="true">Cerca</span>
@@ -108,7 +119,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   .site-logo {
     font-family: var(--f-display);
     font-weight: 700;
-    font-size: 1.25rem; /* 20px, logo testuale mobile del tema */
+    font-size: 1.5rem; /* 24px (nel tema 20px): "Angelart" è corto e deve farsi notare */
     line-height: 1;
     text-transform: uppercase;
     color: var(--c-text);
@@ -178,7 +189,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 
   @media (max-width: 479px) {
     .site-logo {
-      font-size: 1.0625rem;
+      font-size: 1.375rem;
     }
   }
 
@@ -204,7 +215,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     }
 
     .site-logo {
-      font-size: 1.875rem; /* 30px */
+      font-size: 2.375rem; /* 38px (nel tema 30px) */
       line-height: 1.1;
     }
 
@@ -267,6 +278,11 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
       gap: 5px;
     }
 
+    .switch-nav .switch-nav__sub {
+      gap: 2px;
+      margin: 4px 0 6px;
+    }
+
     .switch-nav a {
       display: inline-block;
       font-family: var(--f-display);
@@ -275,6 +291,14 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
       line-height: 1.158;
       text-transform: uppercase;
       color: var(--c-text);
+    }
+
+    .switch-nav .switch-nav__sub a {
+      font-family: var(--f-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 1.25rem;
+      text-transform: none;
     }
 
     /* come nel tema: in home niente "Cerca" in alto (c'è nella barra che compare scorrendo) */
@@ -366,7 +390,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     }
 
     .site-logo {
-      font-size: 1.5rem;
+      font-size: 1.875rem; /* 30px: con il menu accanto */
     }
   }
 

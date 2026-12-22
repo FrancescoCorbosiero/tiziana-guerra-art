@@ -67,7 +67,7 @@ export const numero = (i: number) => `/${String(i + 1).padStart(2, '0')}`;
 export function altOpera(o: Opera): string {
   if (o.data.alt) return o.data.alt;
   const parti = [o.data.titolo, o.data.tecnica, o.data.anno].filter(Boolean).join(', ');
-  return `${parti} — opera di ${site.author}`;
+  return `${parti} — opera di ${site.pseudonimo}`;
 }
 
 /** Riga descrittiva breve: "2025 · Acrilico · 70 × 50 cm" */

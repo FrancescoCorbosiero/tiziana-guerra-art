@@ -5,13 +5,13 @@ import { getEntry } from 'astro:content';
 import Carousel from '~/components/Carousel.astro';
 import Marquee from '~/components/Marquee.astro';
 import Parole from '~/components/Parole.astro';
-import { site } from '~/config/site';
+import { firma, site } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import { altOpera, getOpera, getOpereInEvidenza, urlOpera } from '~/lib/opere';
 
 const home = await getEntry('home', 'home');
 if (!home) throw new Error('Manca src/content/home/home.md');
-const { titolo, descrizioneSeo, hero, intro, frasi, chiSono } = home.data;
+const { titolo, descrizioneSeo, hero, intro, indossare, frasi, chiSono } = home.data;
 
 // Le due opere dell'hero: un'immagine libera oppure un'opera della collezione (con link alla scheda)
 const heroItems = await Promise.all(
@@ -22,7 +22,7 @@ const heroItems = await Promise.all(
       titolo: h.titolo,
       immagine,
       href: opera ? urlOpera(opera) : undefined,
-      alt: opera ? altOpera(opera) : `${h.titolo} — dipinto di ${site.author}`,
+      alt: opera ? altOpera(opera) : `${h.titolo} — dipinto di ${site.pseudonimo}`,
     };
   }),
 );
@@ -30,7 +30,7 @@ const carosello = await getOpereInEvidenza(8);
 const paragrafi = (t: string) => t.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url, inLanguage: 'it-IT' },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, alternateName: site.pseudonimo, url: site.url, inLanguage: 'it-IT' },
   {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -45,7 +45,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Tiziana Guerra Artista Pittrice"
+  titoloCompleto={`${firma} — artista pittrice`}
   description={descrizioneSeo}
   image={heroItems[1]?.immagine ?? heroItems[0]?.immagine}
   jsonLd={jsonLd}
@@ -124,6 +124,42 @@ const jsonLd = [
 
   <!-- Frasi che scorrono -->
   {frasi.length > 0 && <Marquee frasi={frasi} />}
+
+  <!-- L'arte da indossare: il progetto di abiti tratti dalle opere -->
+  {
+    indossare && (
+      <section class="wear grid-12 container" aria-labelledby="wear-title">
+        <a class="wear__media cover" href={indossare.link.href} tabindex="-1" aria-hidden="true" data-clip>
+          <Picture
+            src={indossare.immagine}
+            alt={indossare.immagineAlt}
+            widths={[480, 760, 1080, 1520]}
+            sizes="(min-width: 1440px) 744px, (min-width: 769px) 54vw, calc(100vw - 40px)"
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+        <div class="wear__text">
+          {indossare.sopratitolo && (
+            <p class="tagline" data-reveal>
+              {indossare.sopratitolo}
+            </p>
+          )}
+          <h2 id="wear-title" class="h2 wear__title" data-split="wipe">
+            {indossare.titolo}
+          </h2>
+          <p class="text wear__p" data-reveal>
+            {indossare.testo}
+          </p>
+          <a class="btn-text wear__link" href={indossare.link.href} data-reveal>
+            <span class="brush brush--on">{indossare.link.testo}</span>
+          </a>
+        </div>
+      </section>
+    )
+  }
 
   <!-- Chi sono / La mia arte, poi Partecipazioni & eventi -->
   <section class="about container" aria-label="Chi sono">
@@ -343,6 +379,46 @@ const jsonLd = [
 
   :global(.marquee) {
     margin-top: clamp(80px, 9vw, 150px);
+  }
+
+  /* ---------- L'arte da indossare ---------- */
+  .wear {
+    display: grid;
+    gap: 32px;
+    align-items: center;
+    margin-top: clamp(96px, 10vw, 190px);
+  }
+
+  .wear__media {
+    display: block;
+    aspect-ratio: 3 / 2;
+  }
+
+  .wear__title {
+    margin: 12px 0 20px;
+  }
+
+  .wear__p {
+    margin: 0;
+    max-width: 52ch;
+  }
+
+  .wear__link {
+    margin-top: 28px;
+  }
+
+  @media (min-width: 769px) {
+    .wear {
+      row-gap: 0;
+    }
+
+    .wear__media {
+      grid-column: 1 / span 7;
+    }
+
+    .wear__text {
+      grid-column: 8 / span 5;
+    }
   }
 
   /* ---------- Chi sono / La mia arte ---------- */

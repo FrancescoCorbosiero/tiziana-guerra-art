@@ -1,7 +1,7 @@
 ---
 # Testi importati da https://tizianaguerra.art/chi-sono/
 titolo: "Dipingo da sempre. Per me l'arte è vita e rinascita."
-descrizioneSeo: "Tiziana Guerra (Angelart), artista autodidatta: biografia, percorso artistico, premi ed esposizioni."
+descrizioneSeo: "Angelart (Tiziana Guerra), artista autodidatta: biografia, percorso artistico, premi ed esposizioni."
 intro:
   sopratitolo: "Uno stile costruito tra istinto e consapevolezza"
   titolo: "Angelart"
@@ -13,7 +13,7 @@ intro:
   immaginePosizione: "50% 22%"
 biografia:
   sopratitolo: "Biografia artistica"
-  titolo: "Tiziana Guerra (Angelart)"
+  titolo: "Angelart (Tiziana Guerra)"
 evidenza:
   sopratitolo: "Montecarlo, settembre 2024"
   testo: "Nel settembre 2024, con Biancoscuro, vince il premio internazionale NFT BAC Edition a Montecarlo, all’hotel Montecarlo Bay, con l’opera *Chimera*."
@@ -71,6 +71,7 @@ eventi:
         - "Selezione Premio Mondiale, Ateneo de Madrid"
         - "Mostra Personale *“Trame di Colore”* / Palazzo Valentini, Roma — 27 marzo"
         - "Selezionata per il primo Grand Prix Internazionale *“World of Art”*, Viareggio — a cura di ArteExpo"
+        - "Shooting fotografico *“L’arte da indossare”* — dicembre, ideazione e direzione artistica — [guarda le foto](/galleria/larte-da-indossare/)"
 ---
 
 Tiziana Guerra è un’artista autodidatta nata a Giussano nel 1972. Cresciuta a Cesano Maderno, manifesta fin dall’infanzia una naturale inclinazione per il disegno e la pittura, coltivando con passione il proprio talento creativo. Dal 1999 risiede a Nova Milanese.
