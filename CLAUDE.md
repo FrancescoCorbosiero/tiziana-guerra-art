@@ -49,6 +49,8 @@ src/
   lib/inline-md.ts      *corsivo* e **grassetto** nei testi brevi del frontmatter (HTML sempre escapato)
   pages/                le rotte (elenco nel README › Pagine)
   scripts/overlays.ts   rende "modali" gli overlay Popover (inert, focus, blocco dello scroll anche per Lenis)
+  scripts/carosello.ts  frecce, contatore e trascinamento dei caroselli (Carousel e Passerella)
+  scripts/zoom.ts       sfoglia le immagini ingrandite dello stesso gruppo (ZoomOverlay, prop gruppo)
   scripts/loader-gate.js  decide prima del primo paint se mostrare il loader (prima pagina della visita)
   motion/               motore di animazioni copiato da alpacode-motion e adattato (vedi motion/README.md)
   styles/global.css     design system: variabili del tema, tipografia, pennellata, overlay, stampa
@@ -123,6 +125,7 @@ docs/                   documentazione di progetto
 - **Lenis e `scroll-padding-top`**: Lenis 1.3 rispetta già lo `scroll-padding-top` di `html` (lo spazio per la barra fissa). Non aggiungere offset a `scrollTo`.
 - **SplitText e ARIA**: per impostazione predefinita mette `aria-label` sull'elemento diviso, che su un `<p>` non è ammesso. Per i paragrafi divisi in parole usare `aria: "none"`.
 - **Intro CSS e trasformazioni**: le intro usano `animation-fill-mode: backwards`, così a fine animazione lasciano libere le proprietà agli effetti allo scroll. Un elemento animato da un'intro non deve ricevere anche una trasformazione da GSAP: si anima l'interno (le parole), non il contenitore.
+- **`.sr-only` nei caroselli**: è in posizione assoluta, quindi la lista che scorre deve avere `position: relative`, altrimenti allarga tutta la pagina in orizzontale.
 - **Classi su `<html>`**:
   - `con-loader`: messa da `loader-gate.js`, mostra il loader e ritarda le intro (`--intro-base`);
   - `has-motion`: messa dal motore quando parte;

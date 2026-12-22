@@ -7,6 +7,7 @@ import ZoomOverlay from '~/components/ZoomOverlay.astro';
 import Parole from '~/components/Parole.astro';
 import { firma, site } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import { getAbitiDaOpera } from '~/lib/indossare';
 import {
   altOpera,
   etichettaDisponibilita,
@@ -52,6 +53,7 @@ const { opera, precedente, successiva, correlate } = Astro.props;
 const { data } = opera;
 const categorie = await getEntries(data.categorie);
 const { Content } = await render(opera);
+const abiti = await getAbitiDaOpera(opera);
 
 const pageUrl = new URL(urlOpera(opera), Astro.site).href;
 const disponibile = data.disponibilita === 'disponibile';
@@ -256,11 +258,11 @@ const jsonLd = [
           <a
             class="btn-text"
             href={urlOpera(precedente)}
-            aria-label={`Opera precedente: ${precedente.data.titolo}`}
             aria-keyshortcuts="ArrowLeft"
             data-pager="precedente"
           >
             <span class="brush brush--on">Precedente</span>
+            <span class="sr-only">: {precedente.data.titolo}</span>
           </a>
         ) : (
           <span />
@@ -271,16 +273,56 @@ const jsonLd = [
           <a
             class="btn-text"
             href={urlOpera(successiva)}
-            aria-label={`Opera successiva: ${successiva.data.titolo}`}
             aria-keyshortcuts="ArrowRight"
             data-pager="successiva"
           >
             <span class="brush brush--on">Successivo</span>
+            <span class="sr-only">: {successiva.data.titolo}</span>
           </a>
         )
       }
     </nav>
   </article>
+
+  {/* se dall'opera è nato un abito ("L'arte da indossare"): le sue foto, con il link allo shooting */}
+  {
+    abiti.map((a) => (
+      <section class="abito bg-cream" aria-label="Dalla tela all’abito">
+        <div class="abito__interno grid-12 container">
+          <div class="abito__testo">
+            <p class="tagline" data-reveal>
+              L’arte da indossare
+            </p>
+            <h2 class="h2 abito__titolo" data-split="wipe">
+              Dalla tela all’abito
+            </h2>
+            <p class="text" data-reveal>
+              {a.titolo}, indossato da {a.modella}
+            </p>
+            <a class="btn-text abito__link" href={a.href} data-reveal>
+              <span class="brush brush--on">Guarda lo shooting</span>
+            </a>
+          </div>
+          <div class="abito__foto">
+            {a.foto.slice(0, 2).map((f) => (
+              <a href={a.href} tabindex="-1" aria-hidden="true" data-clip data-cursor="Guarda">
+                <Picture
+                  src={f.immagine}
+                  alt={f.alt}
+                  widths={[360, 540, 760]}
+                  sizes="(min-width: 1440px) 358px, (min-width: 769px) 27vw, 46vw"
+                  formats={['avif', 'webp']}
+                  fallbackFormat="jpg"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
 
   {
     correlate.length > 0 && (
@@ -294,7 +336,7 @@ const jsonLd = [
   <Fragment slot="overlays">
     {
       [{ immagine: data.immagine, alt: altOpera(opera) }, ...data.dettagli].map((img, i) => (
-        <ZoomOverlay id={`zoom-${i}`} titolo={data.titolo} immagine={img.immagine} alt={img.alt ?? data.titolo} />
+        <ZoomOverlay gruppo="opera" id={`zoom-${i}`} titolo={data.titolo} immagine={img.immagine} alt={img.alt ?? data.titolo} />
       ))
     }
   </Fragment>
@@ -460,6 +502,55 @@ const jsonLd = [
     justify-content: space-between;
     gap: 24px;
     margin-top: clamp(56px, 6vw, 90px);
+  }
+
+  /* ---------- Dalla tela all'abito ---------- */
+  .abito {
+    margin-top: clamp(72px, 8vw, 130px);
+    padding-block: clamp(56px, 7vw, 110px);
+  }
+
+  .abito__interno {
+    display: grid;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .abito__titolo {
+    margin: 10px 0 20px;
+  }
+
+  .abito__link {
+    margin-top: 12px;
+  }
+
+  .abito__foto {
+    display: flex;
+    gap: clamp(12px, 2.4vw, 32px);
+  }
+
+  .abito__foto a {
+    flex: 1 1 0;
+    max-width: 50%;
+    overflow: hidden;
+  }
+
+  .abito__foto :global(img) {
+    width: 100%;
+  }
+
+  @media (min-width: 769px) {
+    .abito__interno {
+      row-gap: 0;
+    }
+
+    .abito__testo {
+      grid-column: 1 / span 5;
+    }
+
+    .abito__foto {
+      grid-column: 6 / span 7;
+    }
   }
 
   .related {

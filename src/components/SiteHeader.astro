@@ -69,7 +69,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 </header>
 
 <!-- Barra compatta che compare scorrendo (header "sticky" del tema) -->
-<div class="sticky-header" data-sticky-header inert>
+<div class="sticky-header" role="region" aria-label="Barra fissa" data-sticky-header inert>
   <div class="sticky-header__inner">
     <NavLinks label="Menu principale (barra fissa)" class="sticky-header__nav" />
     <a class="site-logo sticky-header__logo" href="/" aria-label={`${site.logo}, ${site.author} — Home`}>{site.logo}</a>

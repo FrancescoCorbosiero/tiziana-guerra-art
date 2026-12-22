@@ -29,7 +29,9 @@ I commenti nel codice del motore sono in inglese, come nel catalogo, per poterlo
 | `scrub` | Le parole si accendono man mano che si leggono | Frase del footer, frase dell'artista in Chi sono |
 | `years` | L'anno degli eventi che si stanno leggendo diventa scuro, con la pennellata sotto | Timeline di Chi sono |
 | `lens` | Lente d'ingrandimento sul dipinto: pennellate e spatola da vicino | Scheda dell'opera, desktop con mouse |
-| `magnetic` | L'elemento si lascia attirare dal puntatore | "Torna su", frecce del carosello |
+| `magnetic` | L'elemento si lascia attirare dal puntatore | "Torna su", frecce dei caroselli |
+| `tilt` | L'immagine si inclina verso il puntatore. Scritto per questo sito | Opere dell'hero e foto di "Chi sono" in home |
+| `cursor-label` | Un'etichetta tonda segue il puntatore: `data-cursor="Trascina"`. Scritto per questo sito | Caroselli, opere delle griglie, foto che si ingrandiscono |
 | `wordmark` | Le lettere del nome salgono dalla maschera | Nome a tutta larghezza nel footer |
 
 ## Adattamenti rispetto al catalogo

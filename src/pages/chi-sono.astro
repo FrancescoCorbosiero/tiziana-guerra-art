@@ -3,6 +3,7 @@ import { Picture, getImage } from 'astro:assets';
 import { getEntry, render } from 'astro:content';
 import { firma, site } from '~/config/site';
 import Parole from '~/components/Parole.astro';
+import ZoomOverlay from '~/components/ZoomOverlay.astro';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import { ancoraAnno, dividiVoce } from '~/lib/eventi';
 import { inlineMarkdown } from '~/lib/inline-md';
@@ -122,6 +123,7 @@ const jsonLd = {
           {operaEvidenza && (
             <a
               class="cs-award__image appear-zoom"
+              data-cursor="Guarda"
               data-clip
               href={urlOpera(operaEvidenza)}
               style={`--vt:${vtName(operaEvidenza)}`}
@@ -221,22 +223,29 @@ const jsonLd = {
 
         {eventi.immagine && (
           <figure class="cs-events__poster" data-clip="flat">
-            <Picture
-              src={eventi.immagine}
-              alt={eventi.immagineAlt}
-              widths={[320, 480, 640, 900]}
-              sizes="(min-width: 1440px) 300px, (min-width: 1025px) 22vw, (min-width: 520px) 480px, calc(100vw - 40px)"
-              formats={['avif', 'webp']}
-              fallbackFormat="jpg"
-              loading="lazy"
-              decoding="async"
-            />
+            <button class="apri-zoom" type="button" popovertarget="zoom-eventi" data-cursor="Ingrandisci">
+              <Picture
+                src={eventi.immagine}
+                alt={eventi.immagineAlt}
+                widths={[320, 480, 640, 900]}
+                sizes="(min-width: 1440px) 300px, (min-width: 1025px) 22vw, (min-width: 520px) 480px, calc(100vw - 40px)"
+                formats={['avif', 'webp']}
+                fallbackFormat="jpg"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="sr-only">(ingrandisci)</span>
+            </button>
             {eventi.didascalia && <figcaption class="cs-events__caption">{eventi.didascalia}</figcaption>}
           </figure>
         )}
       </section>
     )
   }
+
+  <Fragment slot="overlays">
+    {eventi?.immagine && <ZoomOverlay id="zoom-eventi" titolo={eventi.titolo} immagine={eventi.immagine} alt={eventi.immagineAlt} />}
+  </Fragment>
 </BaseLayout>
 
 <style>

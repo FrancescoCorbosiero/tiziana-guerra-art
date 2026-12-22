@@ -5,6 +5,7 @@ import { getEntry } from 'astro:content';
 import Carousel from '~/components/Carousel.astro';
 import Marquee from '~/components/Marquee.astro';
 import Parole from '~/components/Parole.astro';
+import Passerella from '~/components/Passerella.astro';
 import { firma, site } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import { altOpera, getOpera, getOpereInEvidenza, urlOpera } from '~/lib/opere';
@@ -66,7 +67,7 @@ const jsonLd = [
               <figcaption class="h6 hero__label reveal" style={`--delay:${0.75 + i * 0.15}s`}>
                 {item.titolo}
               </figcaption>
-              <Tag class="hero__media cover appear-zoom intro-clip" href={item.href} style={`--delay:${0.3 + i * 0.15}s`}>
+              <Tag class="hero__media cover appear-zoom intro-clip" href={item.href} style={`--delay:${0.3 + i * 0.15}s`} data-tilt>
                 {item.immagine && (
                   <Picture
                     src={item.immagine}
@@ -129,7 +130,7 @@ const jsonLd = [
   {
     indossare && (
       <section class="wear grid-12 container" aria-labelledby="wear-title">
-        <a class="wear__media cover" href={indossare.link.href} tabindex="-1" aria-hidden="true" data-clip>
+        <a class="wear__media cover" href={indossare.link.href} tabindex="-1" aria-hidden="true" data-clip data-cursor="Guarda">
           <Picture
             src={indossare.immagine}
             alt={indossare.immagineAlt}
@@ -161,6 +162,9 @@ const jsonLd = [
     )
   }
 
+  <!-- Gli abiti, uno per scheda: carosello da trascinare -->
+  {indossare && <Passerella />}
+
   <!-- Chi sono / La mia arte, poi Partecipazioni & eventi -->
   <section class="about container" aria-label="Chi sono">
     <div class="about__grid grid-12">
@@ -171,6 +175,7 @@ const jsonLd = [
               class:list={['about__image cover appear-zoom', `about__image--${i}`]}
               style={img.posizione ? `--pos:${img.posizione}` : undefined}
               data-clip
+              data-tilt="4"
             >
               <Picture
                 src={img.immagine}
@@ -379,6 +384,10 @@ const jsonLd = [
 
   :global(.marquee) {
     margin-top: clamp(80px, 9vw, 150px);
+  }
+
+  :global(.passerella) {
+    margin-top: clamp(48px, 5.5vw, 90px);
   }
 
   /* ---------- L'arte da indossare ---------- */

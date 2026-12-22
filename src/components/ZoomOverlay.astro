@@ -12,13 +12,28 @@ interface Props {
   titolo: string;
   immagine: ImageMetadata;
   alt: string;
+  /** Immagini dello stesso gruppo: si sfogliano con pulsanti, frecce della tastiera e dito (scripts/zoom.ts). */
+  gruppo?: string;
 }
-const { id, titolo, immagine, alt } = Astro.props;
+const { id, titolo, immagine, alt, gruppo } = Astro.props;
 ---
 
-<div id={id} popover class="overlay zoom-overlay" role="dialog" aria-label={`${titolo}: immagine ingrandita`}>
+<div id={id} popover class="overlay zoom-overlay" role="dialog" aria-label={`${titolo}: immagine ingrandita`} data-gruppo={gruppo}>
   <div class="overlay__bar zoom-overlay__bar">
     <span class="h6 zoom-overlay__title">{titolo}</span>
+    {
+      gruppo && (
+        <div class="zoom-overlay__nav" data-zoom-nav hidden>
+          <button type="button" data-zoom="prec" aria-label="Immagine precedente">
+            ←
+          </button>
+          <span class="num" data-zoom-conta />
+          <button type="button" data-zoom="succ" aria-label="Immagine successiva">
+            →
+          </button>
+        </div>
+      )
+    }
     <OverlayClose target={id} />
   </div>
   <Picture
@@ -50,6 +65,40 @@ const { id, titolo, immagine, alt } = Astro.props;
     white-space: nowrap;
   }
 
+  .zoom-overlay__nav:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .zoom-overlay__nav .num {
+    white-space: nowrap;
+  }
+
+  .zoom-overlay__nav button {
+    width: 44px;
+    height: 44px;
+    font-family: var(--f-serif);
+    font-size: 1.5rem;
+  }
+
+  /* passando da un'immagine all'altra: niente dissolvenza (si vedrebbe la pagina sotto) */
+  .zoom-overlay--subito {
+    transition: none;
+  }
+
+  /* telefono: il titolo lascia il posto ai comandi */
+  @media (max-width: 599px) {
+    .zoom-overlay__bar:has(.zoom-overlay__nav:not([hidden])) .zoom-overlay__title {
+      display: none;
+    }
+
+    .zoom-overlay__nav:not([hidden]) {
+      margin-left: 0;
+    }
+  }
+
   .zoom-overlay :global(picture) {
     display: contents;
   }
@@ -63,3 +112,7 @@ const { id, titolo, immagine, alt } = Astro.props;
     padding: 0 var(--gutter) var(--gutter);
   }
 </style>
+
+<script>
+  import '~/scripts/zoom.ts';
+</script>
