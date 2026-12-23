@@ -676,6 +676,8 @@ a:focus-visible .brush-inline,
   .lens,
   .cursor-label,
   .passerella__nomi,
+  .parete__nav,
+  .parete__titolo,
   .passerella__controlli,
   .carousel__controls,
   .cs-events__nav,
@@ -730,6 +732,7 @@ a:focus-visible .brush-inline,
     padding: 0 !important;
   }
 
+  .passerella--intere .passerella__scheda,
   .passerella__scheda {
     width: 40mm !important;
     break-inside: avoid;

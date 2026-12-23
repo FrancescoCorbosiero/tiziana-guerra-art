@@ -23,10 +23,10 @@ export async function getOpere(): Promise<Opera[]> {
   return opere.sort(confrontaOpere);
 }
 
+/** Prima le opere con `inEvidenza`, poi le altre nell'ordine della galleria, fino a `max`. */
 export async function getOpereInEvidenza(max = 8): Promise<Opera[]> {
   const opere = await getOpere();
-  const evidenza = opere.filter((o) => o.data.inEvidenza);
-  return (evidenza.length ? evidenza : opere).slice(0, max);
+  return [...opere.filter((o) => o.data.inEvidenza), ...opere.filter((o) => !o.data.inEvidenza)].slice(0, max);
 }
 
 export async function getOpera(id: string): Promise<Opera | undefined> {
@@ -43,6 +43,33 @@ export async function getCategorieConOpere(): Promise<CategoriaConOpere[]> {
     .map((categoria) => ({ categoria, opere: opere.filter((o) => o.data.categorie.some((c) => c.id === categoria.id)) }))
     .filter((c) => c.opere.length > 0);
 }
+
+export type GruppoOpere = { id: string; nome: string; categorie: Categoria[]; opere: Opera[] };
+
+/**
+ * Le opere divise per tecnica, ognuna in un solo gruppo: "Acrilico", "Acrilico e spatola"… (l'insieme
+ * esatto delle sue categorie). I gruppi nascono da soli quando si aggiungono opere o categorie.
+ */
+export async function getOperePerTecnica(): Promise<GruppoOpere[]> {
+  const [tutte, opere] = await Promise.all([getCollection('categorie'), getOpere()]);
+  const categorie = tutte.sort((a, b) => a.data.ordine - b.data.ordine || a.data.titolo.localeCompare(b.data.titolo, 'it'));
+  const gruppi = new Map<string, GruppoOpere>();
+  for (const opera of opere) {
+    const sue = categorie.filter((c) => opera.data.categorie.some((x) => x.id === c.id));
+    const id = sue.map((c) => c.id).join('-');
+    if (!gruppi.has(id)) {
+      const nomi = sue.map((c, i) => (i ? c.data.titolo.toLowerCase() : c.data.titolo));
+      const nome = nomi.length > 1 ? `${nomi.slice(0, -1).join(', ')} e ${nomi.at(-1)}` : (nomi[0] ?? '');
+      gruppi.set(id, { id, nome, categorie: sue, opere: [] });
+    }
+    gruppi.get(id)!.opere.push(opera);
+  }
+  const posto = (g: GruppoOpere) => g.categorie.map((c) => String(categorie.indexOf(c)).padStart(3, '0')).join();
+  return [...gruppi.values()].sort((a, b) => posto(a).localeCompare(posto(b)));
+}
+
+/** Galleria estesa dei quadri: /galleria/quadri/ (il gemello per gli abiti è URL_FOTO, lib/indossare.ts). */
+export const URL_QUADRI = '/galleria/quadri/';
 
 export const urlOpera = (o: Opera) => `/pitture/${o.id}/`;
 export const urlCategoria = (id: string) => `/pitture/categoria/${id}/`;

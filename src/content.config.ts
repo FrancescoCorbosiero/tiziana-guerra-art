@@ -206,6 +206,8 @@ const modelle = defineCollection({
             /** L'opera del sito da cui nasce l'abito: compare accanto alle foto, con il link alla scheda. */
             opera: reference('opere').optional(),
             foto: z.array(z.object({ immagine: image(), alt: z.string() })).min(1),
+            /** Altre foto dello stesso abito: compaiono solo nella galleria estesa (/galleria/foto/). */
+            altreFoto: z.array(z.object({ immagine: image(), alt: z.string() })).default([]),
           }),
         )
         .min(1),

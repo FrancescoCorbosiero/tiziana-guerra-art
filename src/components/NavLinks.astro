@@ -60,7 +60,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     color: var(--c-main);
   }
 
-  /* Tendina (Pitture → Acrilico, Spatola; Galleria → L’arte da indossare) */
+  /* Tendina (Pitture → Acrilico, Spatola; Galleria → Tutti i quadri, L’arte da indossare…) */
   .nav-links__sub {
     position: absolute;
     top: 100%;
@@ -77,6 +77,12 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
       opacity var(--t-fast) ease-out,
       transform var(--t-fast) ease-out,
       visibility 0s linear var(--t-fast);
+  }
+
+  /* l'ultima voce è vicina al bordo dello schermo: la sua tendina si allinea a destra */
+  .nav-links > ul > li:last-child > .nav-links__sub {
+    left: auto;
+    right: -24px;
   }
 
   .has-children:hover > .nav-links__sub,

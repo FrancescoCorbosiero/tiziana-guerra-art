@@ -1,0 +1,19 @@
+---
+import { altOpera, getOperePerTecnica, metaOpera, urlOpera } from '~/lib/opere';
+import Vetrina, { type Gruppo } from './Vetrina.astro';
+
+/* Tutti i quadri in vetrina, divisi per tecnica. Il gemello per gli abiti è Passerella. */
+const gruppi: Gruppo[] = (await getOperePerTecnica()).map((g) => ({
+  id: g.id,
+  nome: g.nome,
+  schede: g.opere.map((o) => ({
+    href: urlOpera(o),
+    sopra: metaOpera(o) || g.nome,
+    titolo: o.data.titolo,
+    immagine: o.data.immagine,
+    alt: altOpera(o),
+  })),
+}));
+---
+
+<Vetrina gruppi={gruppi} label="Carosello dei quadri" labelGruppi="Tecniche dei quadri" voce="Opera" widths={[400, 610, 820]} intere />

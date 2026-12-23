@@ -12,6 +12,9 @@ abiti:
         alt: "Denise seduta accanto a una tela sul cavalletto con l’abito rosso e lo strascico di organza"
       - immagine: ./abito-elefanti-passerella.jpg
         alt: "Denise in posa sul tappeto rosso con l’abito rosso dipinto"
+    altreFoto:
+      - immagine: ./abito-elefanti-camminata.jpg
+        alt: "Denise cammina sul tappeto rosso: l’albero, la luna dorata e gli elefanti sull’abito rosso"
   - titolo: "Abito nero con pianeti"
     foto:
       - immagine: ./abito-pianeti-fronte.jpg
@@ -20,6 +23,9 @@ abiti:
         alt: "Denise di spalle davanti allo specchio: sull’abito nero una luna e i suoi riflessi viola"
       - immagine: ./abito-pianeti-posa.jpg
         alt: "Denise in posa davanti allo specchio con l’abito nero e l’orlo di tulle rosso"
+    altreFoto:
+      - immagine: ./abito-pianeti-profilo.jpg
+        alt: "Denise di tre quarti accanto allo specchio con l’abito nero dipinto con pianeti viola"
   - titolo: "Completo con ponte al tramonto"
     foto:
       - immagine: ./completo-ponte-vicino.jpg
@@ -28,6 +34,9 @@ abiti:
         alt: "Denise di spalle: il top annodato e la stampa del ponte sulla gonna"
       - immagine: ./completo-ponte-passerella.jpg
         alt: "Denise cammina sul tappeto rosso con il completo stampato con il ponte al tramonto"
+    altreFoto:
+      - immagine: ./completo-ponte-camminata.jpg
+        alt: "Denise cammina nell’atelier con il completo stampato con il ponte al tramonto"
   - titolo: "Abito lungo con figura di donna"
     foto:
       - immagine: ./abito-ocra-cavalletto.jpg
@@ -36,4 +45,9 @@ abiti:
         alt: "Denise davanti a uno specchio dalla cornice argentata con l’abito color ocra"
       - immagine: ./abito-ocra-passerella.jpg
         alt: "Denise sul tappeto rosso con l’abito color ocra e il fiore rosso"
+    altreFoto:
+      - immagine: ./abito-ocra-seduta.jpg
+        alt: "Denise seduta su uno sgabello, da vicino: la figura di donna dipinta e il fiore rosso"
+      - immagine: ./abito-ocra-retro.jpg
+        alt: "Denise di spalle davanti allo specchio con l’abito color ocra"
 ---

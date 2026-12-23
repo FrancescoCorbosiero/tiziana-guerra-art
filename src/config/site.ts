@@ -114,6 +114,10 @@ export const nav: NavItem[] = [
   {
     label: 'Galleria',
     href: '/galleria/',
-    children: [{ label: 'L’arte da indossare', href: '/galleria/larte-da-indossare/' }],
+    children: [
+      { label: 'Tutti i quadri', href: '/galleria/quadri/' },
+      { label: 'L’arte da indossare', href: '/galleria/larte-da-indossare/' },
+      { label: 'Foto dello shooting', href: '/galleria/foto/' },
+    ],
   },
 ];

@@ -14,8 +14,10 @@ interface Props {
   alt: string;
   /** Immagini dello stesso gruppo: si sfogliano con pulsanti, frecce della tastiera e dito (scripts/zoom.ts). */
   gruppo?: string;
+  /** Link sotto l'immagine, es. alla scheda dell'opera. */
+  link?: { href: string; testo: string };
 }
-const { id, titolo, immagine, alt, gruppo } = Astro.props;
+const { id, titolo, immagine, alt, gruppo, link } = Astro.props;
 ---
 
 <div id={id} popover class="overlay zoom-overlay" role="dialog" aria-label={`${titolo}: immagine ingrandita`} data-gruppo={gruppo}>
@@ -47,6 +49,15 @@ const { id, titolo, immagine, alt, gruppo } = Astro.props;
     loading="lazy"
     decoding="async"
   />
+  {
+    link && (
+      <p class="zoom-overlay__link">
+        <a class="btn-text" href={link.href}>
+          <span class="brush brush--on">{link.testo}</span>
+        </a>
+      </p>
+    )
+  }
 </div>
 
 <style>
@@ -63,6 +74,12 @@ const { id, titolo, immagine, alt, gruppo } = Astro.props;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .zoom-overlay__link {
+    margin: 0;
+    padding: 0 var(--gutter) 28px;
+    text-align: center;
   }
 
   .zoom-overlay__nav:not([hidden]) {

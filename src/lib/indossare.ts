@@ -5,6 +5,8 @@ export type Modella = CollectionEntry<'modelle'>;
 
 /** Pagina del progetto "L'arte da indossare", sotto la Galleria. */
 export const URL_INDOSSARE = '/galleria/larte-da-indossare/';
+/** Galleria estesa: tutte le foto dello shooting, comprese le `altreFoto`. */
+export const URL_FOTO = '/galleria/foto/';
 
 /** Le modelle dello shooting, in ordine (campo `ordine`, poi nome). Le bozze compaiono solo in sviluppo. */
 export async function getModelle(): Promise<Modella[]> {
