@@ -3,12 +3,14 @@ import { getImage, Picture } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Marquee from '~/components/Marquee.astro';
 import Parole from '~/components/Parole.astro';
+import PasserellaOpere from '~/components/PasserellaOpere.astro';
+import TestaSezione from '~/components/TestaSezione.astro';
 import ZoomOverlay from '~/components/ZoomOverlay.astro';
 import { site } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import { ancoraAbito, getModelle } from '~/lib/indossare';
+import { ancoraAbito, getModelle, URL_FOTO } from '~/lib/indossare';
 import { inlineMarkdown } from '~/lib/inline-md';
-import { altOpera, getOpera, numero, urlOpera } from '~/lib/opere';
+import { altOpera, getOpera, numero, URL_QUADRI, urlOpera } from '~/lib/opere';
 
 /*
  * L'arte da indossare: il progetto (testi in content/indossare/progetto.md) e, per ogni modella,
@@ -112,6 +114,11 @@ const jsonLd = [
               </a>
             </li>
           ))}
+          <li>
+            <a class="btn-text" href={URL_FOTO}>
+              <span class="brush brush--on">Tutte le foto</span>
+            </a>
+          </li>
         </ul>
       </nav>
     )
@@ -223,6 +230,12 @@ const jsonLd = [
       </section>
     )
   }
+
+  <!-- I quadri, con la stessa vetrina degli abiti -->
+  <section class="ind-quadri" aria-labelledby="ind-quadri-title">
+    <TestaSezione id="ind-quadri-title" sopra="Dove tutto nasce" titolo="I quadri" link={{ href: URL_QUADRI, testo: 'Tutti i quadri' }} />
+    <PasserellaOpere />
+  </section>
 
   <Fragment slot="overlays">
     {tutte.map((f) => <ZoomOverlay gruppo="shooting" id={f.id} titolo={f.titolo} immagine={f.immagine} alt={f.alt} />)}
@@ -414,6 +427,10 @@ const jsonLd = [
   .ind-messaggio {
     margin-top: clamp(96px, 10vw, 180px);
     padding-block: clamp(72px, 9vw, 150px);
+  }
+
+  .ind-quadri {
+    margin-top: clamp(96px, 10vw, 180px);
   }
 
   .ind-grazie {

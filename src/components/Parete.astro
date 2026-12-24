@@ -1,0 +1,267 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import { numero } from '~/lib/opere';
+
+/*
+ * Galleria estesa: le immagini come su una parete, intere e in righe della stessa altezza, divise in
+ * sezioni con una barra che resta in vista. La usano allo stesso modo i quadri (/galleria/quadri/) e le
+ * foto dello shooting (/galleria/foto/). Ogni immagine apre il suo ZoomOverlay (id): la pagina li mette
+ * nello slot "overlays". Senza JavaScript: ancore e popover funzionano, manca solo la voce attiva.
+ */
+export type Voce = { id: string; immagine: ImageMetadata; alt: string; titolo: string };
+export type Sezione = { id: string; nome: string; link?: { href: string; testo: string }; voci: Voce[] };
+
+interface Props {
+  sezioni: Sezione[];
+  labelSezioni: string;
+  /** [singolare, plurale] per il conteggio, es. ['opera', 'opere']. */
+  unita: [string, string];
+  widths: number[];
+}
+const { sezioni, labelSezioni, unita, widths } = Astro.props;
+const rapporto = (i: ImageMetadata) => i.width / i.height;
+// con una o due immagini le righe sono più alte: una sezione piccola non sembra vuota
+const altezza = (n: number) => (n <= 2 ? 520 : 340);
+---
+
+<div class="parete" data-parete>
+  <nav class="parete__nav" aria-label={labelSezioni}>
+    <div class="container">
+      <ul role="list">
+        {
+          sezioni.map((s) => (
+            <li>
+              <a href={`#${s.id}`} data-parete-nome>
+                <span class="brush">{s.nome}</span>
+                <sup class="num">{s.voci.length}</sup>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </nav>
+
+  {
+    sezioni.map((s, n) => (
+      <section class="parete__sezione container" id={s.id} aria-labelledby={`${s.id}-nome`} data-parete-sezione>
+        <header class="parete__testa">
+          <div>
+            <p class="num" data-reveal>
+              {numero(n)} — {s.voci.length} {s.voci.length === 1 ? unita[0] : unita[1]}
+            </p>
+            <h2 class="parete__nome" id={`${s.id}-nome`} data-split={n % 2 === 0 ? 'lines' : 'wipe'}>
+              {s.nome}
+            </h2>
+          </div>
+          {s.link && (
+            <a class="btn-text" href={s.link.href} data-reveal>
+              <span class="brush brush--on">{s.link.testo}</span>
+            </a>
+          )}
+        </header>
+        <ul role="list" class="parete__righe" style={`--h:${altezza(s.voci.length)}`}>
+          {s.voci.map((v, i) => (
+            <li style={`--r:${rapporto(v.immagine).toFixed(4)}`} data-reveal>
+              <button type="button" popovertarget={v.id} data-cursor="Ingrandisci">
+                <Picture
+                  src={v.immagine}
+                  alt={v.alt}
+                  widths={widths}
+                  sizes={`(min-width: 769px) ${Math.round(altezza(s.voci.length) * 1.15 * rapporto(v.immagine))}px, min(${Math.round(300 * rapporto(v.immagine))}px, 100vw - 40px)`}
+                  formats={['avif', 'webp']}
+                  fallbackFormat="jpg"
+                  loading={n === 0 && i < 3 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+                <span class="sr-only">(ingrandisci)</span>
+                <span class="parete__titolo" aria-hidden="true">
+                  {v.titolo}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  /* barra delle sezioni: resta sotto l'header mentre si scorre */
+  .parete__nav {
+    position: sticky;
+    top: var(--sticky-h);
+    z-index: 4;
+    margin-top: clamp(20px, 2.4vw, 36px);
+    background: #fff;
+  }
+
+  .parete__nav .container > ul {
+    display: flex;
+    gap: clamp(22px, 3vw, 44px);
+    overflow-x: auto;
+    /* spazio per la pennellata, che esce un po' dal testo */
+    margin-inline: -8px;
+    padding: 14px 8px 16px;
+    scrollbar-width: none;
+  }
+
+  .parete__nav li {
+    flex: none;
+  }
+
+  .parete__nav a {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding-block: 8px;
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: var(--fs-nav);
+    line-height: 0.881;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--c-main);
+  }
+
+  .parete__nav .num {
+    position: relative;
+    top: -0.2em;
+    font-size: 1.05rem;
+    line-height: 0;
+    color: var(--c-muted);
+    padding-top: 0.4em;
+  }
+
+  .parete__sezione {
+    padding-top: clamp(40px, 5vw, 80px);
+    scroll-margin-top: 40px; /* lo spazio della barra, oltre a quello dell'header */
+  }
+
+  .parete__testa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 40px;
+    margin-bottom: clamp(22px, 2.6vw, 40px);
+  }
+
+  .parete__nome {
+    margin: 8px 0 0;
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(2.25rem, 1rem + 5.2vw, 6rem);
+    line-height: 0.92;
+    text-transform: uppercase;
+    color: var(--c-text);
+  }
+
+  /*
+   * Righe giustificate solo in CSS: base e crescita sono proporzionali al rapporto (--r), quindi in ogni
+   * riga le immagini hanno la stessa altezza e restano intere. L'elemento finale tiene l'ultima riga
+   * all'altezza normale.
+   */
+  .parete__righe {
+    --hh: calc(var(--h) * 0.7px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(8px, 1vw, 14px);
+  }
+
+  .parete__righe::after {
+    content: '';
+    flex: 1000000 1 0;
+  }
+
+  .parete__righe li {
+    flex: calc(var(--r) * 100) 1 calc(var(--r) * var(--hh));
+    max-width: 100%;
+  }
+
+  .parete__righe button {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--r);
+    overflow: hidden;
+    background: var(--c-mat);
+    cursor: zoom-in;
+  }
+
+  .parete__righe :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* il riquadro ha le proporzioni dell'immagine: nessun ritaglio */
+    transition: transform var(--t-slow) var(--ease-out);
+  }
+
+  .parete__titolo {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 48px 16px 14px;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.62));
+    color: #fff;
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: 0.875rem;
+    line-height: 1.15;
+    text-align: left;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity var(--t-med) var(--ease-out);
+  }
+
+  .parete__righe button:is(:hover, :focus-visible) .parete__titolo {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .parete__titolo {
+      display: none; /* al tocco si apre l'immagine, che ha il titolo in alto */
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .parete__righe button:hover :global(img) {
+      transform: scale(1.03);
+    }
+  }
+
+  @media (min-width: 769px) {
+    .parete__righe {
+      --hh: calc(var(--h) * 1px);
+    }
+  }
+</style>
+
+<script>
+  // la voce della sezione che si sta guardando, con la pennellata
+  for (const parete of document.querySelectorAll<HTMLElement>('[data-parete]')) {
+    const nomi = [...parete.querySelectorAll<HTMLAnchorElement>('[data-parete-nome]')];
+    const attiva = (id: string) => {
+      for (const nome of nomi) {
+        const sua = nome.hash === `#${id}`;
+        if (sua === nome.hasAttribute('aria-current')) continue;
+        nome.firstElementChild?.classList.toggle('is-active', sua);
+        if (!sua) {
+          nome.removeAttribute('aria-current');
+          continue;
+        }
+        nome.setAttribute('aria-current', 'true');
+        // sul telefono la barra scorre: la voce attiva resta visibile
+        const lista = nome.closest('ul')!;
+        lista.scrollTo({ left: nome.offsetLeft - lista.clientWidth / 2 + nome.offsetWidth / 2 });
+      }
+    };
+    const osserva = new IntersectionObserver(
+      (voci) => {
+        for (const v of voci) if (v.isIntersecting) attiva(v.target.id);
+      },
+      { rootMargin: '-35% 0px -64% 0px' },
+    );
+    for (const s of parete.querySelectorAll('[data-parete-sezione]')) osserva.observe(s);
+  }
+</script>

@@ -47,7 +47,9 @@ npm run check     # controllo tipi e contenuti
 | `/pitture/` | Tutte le opere su due colonne, filtro per categoria | `/portfolio-tag/pitture/` |
 | `/pitture/categoria/<categoria>/` | Acrilico, Spatola, Caffè | `/portfolio-category/…` |
 | `/pitture/<opera>/` | Scheda: foto su passe-partout con zoom, titolo, descrizione, dimensioni, anno, tecnica, categoria, "Richiedi informazioni" | `/portfolio-item/<opera>/` |
-| `/galleria/` | Tutte le opere su 3 colonne, zoom al passaggio del mouse | `/portfolio/` |
+| `/galleria/` | I quadri e gli abiti nella stessa vetrina (carosello diviso in gruppi), poi tutte le opere su 3 colonne | `/portfolio/` |
+| `/galleria/quadri/` | Galleria estesa: tutti i quadri interi, a parete, con una sezione per tecnica (`#acrilico`, `#acrilico-spatola`…) | — |
+| `/galleria/foto/` | Galleria estesa: tutte le foto dello shooting, con una sezione per modella (`#giorgia`…) | — |
 | `/galleria/larte-da-indossare/` | *L’arte da indossare*: il progetto di abiti tratti dalle opere, con le foto dello shooting divise per modella (`#linda`…) e per abito | — |
 | `/contatti/` | Modulo di contatto (inoltro via AWS SES), email e Instagram | `/contatti-2/` |
 | `/privacy-policy/` | Informativa privacy | `/privacy-policy-3/` |
@@ -113,6 +115,12 @@ Una barra rovesciata a fine riga manda a capo senza aprire un nuovo paragrafo.
 
 Se un campo è sbagliato, ad esempio una categoria inesistente o un'immagine mancante, la build si ferma con un messaggio che indica il file da correggere.
 
+### Gallerie estese e vetrine
+
+Quadri e abiti si presentano allo stesso modo, con gli stessi componenti: una **vetrina** (il carosello, in Galleria e in fondo alle pagine dell'altro tema) e una **galleria estesa** (`/galleria/quadri/` e `/galleria/foto/`), con la barra delle sezioni che resta in vista, il conteggio e le immagini da sfogliare a tutto schermo.
+
+Si aggiornano da sole: basta aggiungere un'opera o una foto. I quadri si dividono per tecnica, cioè per l'insieme delle loro `categorie`: un'opera in Acrilico e Spatola sta solo in «Acrilico e spatola», e una combinazione nuova crea la sua sezione. I `dettagli` di un'opera compaiono accanto all'opera. Il carosello «I quadri» della home mostra 8 opere: prima quelle con `inEvidenza: true`, poi le altre in ordine.
+
 ### Aggiungere una modella allo shooting "L’arte da indossare"
 
 1. Crea una cartella in `src/content/indossare/` con il nome, minuscolo (es. `giorgia`), e copia dentro le foto (bastano 3000 px sul lato lungo).
@@ -131,7 +139,7 @@ abiti:
 ---
 ```
 
-Ogni abito rende al meglio con 1–3 foto, verticali o orizzontali. Con almeno due modelle, in cima compaiono da soli i nomi che portano alle rispettive foto. Ogni abito entra da solo anche nella **passerella**, il carosello della home e della Galleria: la prima foto verticale fa da copertina, la seconda compare al passaggio del mouse. Se c'è `opera`, la scheda del quadro mostra l'abito («Dalla tela all’abito»). `bozza: true` nasconde la modella fino a quando è pronta. I testi del progetto e i ringraziamenti sono in `progetto.md`; il riquadro in homepage è alla voce `indossare` di `home.md`. In entrambi `immaginePosizione` (es. `"50% 33%"`) sceglie la parte da tenere quando la foto è verticale.
+Ogni abito rende al meglio con 1–3 foto, verticali o orizzontali. Con almeno due modelle, in cima compaiono da soli i nomi che portano alle rispettive foto. Ogni abito entra da solo anche nella **passerella**, il carosello della home e della Galleria: la prima foto verticale fa da copertina, la seconda compare al passaggio del mouse. Se c'è `opera`, la scheda del quadro mostra l'abito («Dalla tela all’abito»). Le altre foto dello stesso abito vanno in `altreFoto` (facoltativo, stessa forma di `foto`): compaiono solo nella galleria estesa `/galleria/foto/`, così la pagina del progetto resta leggibile anche con molte immagini. `bozza: true` nasconde la modella fino a quando è pronta. I testi del progetto e i ringraziamenti sono in `progetto.md`; il riquadro in homepage è alla voce `indossare` di `home.md`. In entrambi `immaginePosizione` (es. `"50% 33%"`) sceglie la parte da tenere quando la foto è verticale.
 
 ### Banner in cima alle pagine
 

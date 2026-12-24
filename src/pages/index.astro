@@ -6,9 +6,10 @@ import Carousel from '~/components/Carousel.astro';
 import Marquee from '~/components/Marquee.astro';
 import Parole from '~/components/Parole.astro';
 import Passerella from '~/components/Passerella.astro';
+import TestaSezione from '~/components/TestaSezione.astro';
 import { firma, site } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import { altOpera, getOpera, getOpereInEvidenza, urlOpera } from '~/lib/opere';
+import { altOpera, getOpera, getOpereInEvidenza, getOperePerTecnica, URL_QUADRI, urlOpera } from '~/lib/opere';
 
 const home = await getEntry('home', 'home');
 if (!home) throw new Error('Manca src/content/home/home.md');
@@ -27,7 +28,7 @@ const heroItems = await Promise.all(
     };
   }),
 );
-const carosello = await getOpereInEvidenza(8);
+const [carosello, tecniche] = await Promise.all([getOpereInEvidenza(8), getOperePerTecnica()]);
 const paragrafi = (t: string) => t.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 
 const jsonLd = [
@@ -121,7 +122,25 @@ const jsonLd = [
   </section>
 
   <!-- Carosello delle opere in evidenza -->
-  {carosello.length > 0 && <Carousel opere={carosello} />}
+  {
+    carosello.length > 0 && (
+      <section class="quadri" aria-labelledby="quadri-title">
+        <TestaSezione id="quadri-title" sopra="Le opere" titolo="I quadri" link={{ href: URL_QUADRI, testo: 'Tutti i quadri' }} />
+        <nav class="quadri__tecniche container" aria-label="Tecniche dei quadri">
+          <ul role="list">
+            {tecniche.map((t) => (
+              <li>
+                <a class="h5" href={`${URL_QUADRI}#${t.id}`}>
+                  <span class="brush">{t.nome}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <Carousel opere={carosello} />
+      </section>
+    )
+  }
 
   <!-- Frasi che scorrono -->
   {frasi.length > 0 && <Marquee frasi={frasi} />}
@@ -386,8 +405,28 @@ const jsonLd = [
     }
   }
 
-  :global(.carousel) {
+  .quadri {
     margin-top: clamp(80px, 10vw, 180px);
+  }
+
+  .quadri__tecniche ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px clamp(24px, 3vw, 44px);
+  }
+
+  .quadri__tecniche a {
+    display: inline-block;
+    padding-block: 8px;
+  }
+
+  :global(.carousel) {
+    margin-top: clamp(24px, 2.6vw, 36px);
+  }
+
+  /* galleria orizzontale: è centrata nello schermo e ha già il suo spazio sopra */
+  .quadri :global(.carousel.is-pinned) {
+    margin-top: 0;
   }
 
   :global(.marquee) {

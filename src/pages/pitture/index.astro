@@ -4,7 +4,7 @@ import MasonryGrid from '~/components/MasonryGrid.astro';
 import PageTitle from '~/components/PageTitle.astro';
 import { firma } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import { getCategorieConOpere, getOpere } from '~/lib/opere';
+import { getCategorieConOpere, getOpere, URL_QUADRI } from '~/lib/opere';
 
 const [opere, categorie] = await Promise.all([getOpere(), getCategorieConOpere()]);
 ---
@@ -14,7 +14,11 @@ const [opere, categorie] = await Promise.all([getOpere(), getCategorieConOpere()
   description={`Pitture di ${firma}: acrilico, spatola e tecniche miste. Scopri le opere e richiedi informazioni.`}
   image={opere[0]?.data.immagine}
 >
-  <PageTitle title="Pitture" />
+  <PageTitle title="Pitture">
+    <p class="listing-link reveal" style="--delay:.35s">
+      <a class="btn-text" href={URL_QUADRI}><span class="brush brush--on">Tutti i quadri in galleria</span></a>
+    </p>
+  </PageTitle>
   <CategoryFilter categorie={categorie} totale={opere.length} />
 
   <section class="container listing" aria-label="Elenco delle pitture">
@@ -23,6 +27,10 @@ const [opere, categorie] = await Promise.all([getOpere(), getCategorieConOpere()
 </BaseLayout>
 
 <style>
+  .listing-link {
+    margin: 18px 0 0;
+  }
+
   .listing {
     padding-top: clamp(40px, 5vw, 64px);
   }

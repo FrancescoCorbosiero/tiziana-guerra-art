@@ -2,10 +2,12 @@
 import MasonryGrid from '~/components/MasonryGrid.astro';
 import PageTitle from '~/components/PageTitle.astro';
 import Passerella from '~/components/Passerella.astro';
+import PasserellaOpere from '~/components/PasserellaOpere.astro';
+import TestaSezione from '~/components/TestaSezione.astro';
 import { firma } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import { URL_INDOSSARE } from '~/lib/indossare';
-import { getOpere } from '~/lib/opere';
+import { URL_FOTO, URL_INDOSSARE } from '~/lib/indossare';
+import { getOpere, URL_QUADRI } from '~/lib/opere';
 
 const opere = await getOpere();
 ---
@@ -17,29 +19,33 @@ const opere = await getOpere();
 >
   <PageTitle title="Galleria">
     <p class="listing-link reveal" style="--delay:.35s">
-      <a class="btn-text" href={URL_INDOSSARE}><span class="brush brush--on">L’arte da indossare: lo shooting</span></a>
+      <a class="btn-text" href={URL_QUADRI}><span class="brush brush--on">Tutti i quadri</span></a>
+      <a class="btn-text" href={URL_FOTO}><span class="brush brush--on">Foto dello shooting</span></a>
     </p>
   </PageTitle>
 
-  <section class="container listing" aria-label="Tutte le opere">
-    <MasonryGrid opere={opere} colonne={3} gutter="normal" eager={3} />
+  <!-- Quadri e abiti: la stessa vetrina, prima i quadri -->
+  <section class="listing" aria-labelledby="quadri-titolo">
+    <TestaSezione id="quadri-titolo" sopra="Le opere" titolo="I quadri" link={{ href: URL_QUADRI, testo: 'Tutti i quadri' }} />
+    <PasserellaOpere />
   </section>
 
-  <!-- Dalle tele agli abiti -->
-  <section class="listing-wear" aria-labelledby="listing-wear-title">
-    <div class="container listing-wear__testa">
-      <div>
-        <p class="tagline" data-reveal>Dalle tele agli abiti</p>
-        <h2 class="h2 listing-wear__titolo" id="listing-wear-title" data-split="lines">L’arte da indossare</h2>
-      </div>
-      <a class="btn-text" href={URL_INDOSSARE} data-reveal><span class="brush brush--on">Guarda lo shooting</span></a>
-    </div>
+  <section class="listing" aria-labelledby="abiti-titolo">
+    <TestaSezione id="abiti-titolo" sopra="Dalle tele agli abiti" titolo="L’arte da indossare" link={{ href: URL_INDOSSARE, testo: 'Guarda lo shooting' }} />
     <Passerella />
+  </section>
+
+  <section class="container listing" aria-labelledby="opere-titolo">
+    <h2 class="h2 listing__titolo" id="opere-titolo" data-split="wipe">Tutte le opere</h2>
+    <MasonryGrid opere={opere} colonne={3} gutter="normal" eager={0} headingLevel="h3" />
   </section>
 </BaseLayout>
 
 <style>
   .listing-link {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 40px;
     margin: 18px 0 0;
   }
 
@@ -47,20 +53,7 @@ const opere = await getOpere();
     padding-top: clamp(56px, 7vw, 120px);
   }
 
-  .listing-wear {
-    margin-top: clamp(96px, 10vw, 180px);
-  }
-
-  .listing-wear__testa {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px 40px;
+  .listing__titolo {
     margin-bottom: clamp(28px, 3vw, 48px);
-  }
-
-  .listing-wear__titolo {
-    margin-top: 10px;
   }
 </style>

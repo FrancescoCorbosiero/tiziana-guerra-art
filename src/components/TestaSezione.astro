@@ -1,0 +1,33 @@
+---
+/* Testa comune delle sezioni di quadri e abiti: sopratitolo, titolo e link alla galleria estesa. */
+interface Props {
+  id: string;
+  sopra: string;
+  titolo: string;
+  link: { href: string; testo: string };
+}
+const { id, sopra, titolo, link } = Astro.props;
+---
+
+<div class="testa container">
+  <div>
+    <p class="tagline" data-reveal>{sopra}</p>
+    <h2 class="h2 testa__titolo" id={id} data-split="lines">{titolo}</h2>
+  </div>
+  <a class="btn-text" href={link.href} data-reveal><span class="brush brush--on">{link.testo}</span></a>
+</div>
+
+<style>
+  .testa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 40px;
+    margin-bottom: clamp(28px, 3vw, 48px);
+  }
+
+  .testa__titolo {
+    margin-top: 10px;
+  }
+</style>

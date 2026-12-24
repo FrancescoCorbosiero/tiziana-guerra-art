@@ -49,7 +49,7 @@ src/
   lib/inline-md.ts      *corsivo* e **grassetto** nei testi brevi del frontmatter (HTML sempre escapato)
   pages/                le rotte (elenco nel README › Pagine)
   scripts/overlays.ts   rende "modali" gli overlay Popover (inert, focus, blocco dello scroll anche per Lenis)
-  scripts/carosello.ts  frecce, contatore e trascinamento dei caroselli (Carousel e Passerella)
+  scripts/carosello.ts  frecce, contatore e trascinamento dei caroselli (Carousel e Vetrina)
   scripts/zoom.ts       sfoglia le immagini ingrandite dello stesso gruppo (ZoomOverlay, prop gruppo)
   scripts/loader-gate.js  decide prima del primo paint se mostrare il loader (prima pagina della visita)
   motion/               motore di animazioni copiato da alpacode-motion e adattato (vedi motion/README.md)
@@ -89,6 +89,10 @@ docs/                   documentazione di progetto
   - mai ritagliate: si mostrano intere;
   - nelle griglie l'anteprima è alta al massimo 1,6 volte la larghezza (`rapportoAnteprima` in `lib/opere.ts`); oltre, l'opera sta intera su un passe-partout crema;
   - nella scheda, da tablet, l'opera sta su un passe-partout con le sue proporzioni (`--r`, contenute tra 0,62 e 1,25) e alto al massimo quanto lo schermo (`--stage-max`).
+- **Quadri e abiti alla pari**: i due temi usano gli stessi componenti, e una novità per uno va data anche all'altro. I quadri sono il centro del sito e vengono prima.
+  - `Vetrina` è il carosello a gruppi (dati da `PasserellaOpere` e `Passerella`), `Parete` la galleria estesa (`/galleria/quadri/` e `/galleria/foto/`), `TestaSezione` la loro testata;
+  - i gruppi dei quadri vengono da `getOperePerTecnica()`: ogni opera sta in un solo gruppo.
+- **Foto delle modelle**: si pubblicano solo quelle autorizzate. Per Linda soltanto le foto già presenti in `foto`: niente `altreFoto`.
 - **JavaScript**:
   - solo negli `<script>` di Astro, che diventano file esterni: la CSP non ammette script inline;
   - inline sono ammessi solo i blocchi JSON-LD e le speculation rules.

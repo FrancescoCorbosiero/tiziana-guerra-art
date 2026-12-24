@@ -1,0 +1,58 @@
+---
+import PageTitle from '~/components/PageTitle.astro';
+import Parete, { type Sezione } from '~/components/Parete.astro';
+import Passerella from '~/components/Passerella.astro';
+import TestaSezione from '~/components/TestaSezione.astro';
+import ZoomOverlay from '~/components/ZoomOverlay.astro';
+import { firma } from '~/config/site';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { URL_INDOSSARE } from '~/lib/indossare';
+import { altOpera, getOperePerTecnica, urlCategoria, urlOpera } from '~/lib/opere';
+
+/* Galleria estesa dei quadri: tutte le opere (e i loro dettagli) divise per tecnica. */
+const sezioni = (await getOperePerTecnica()).map((g) => {
+  const ultima = g.categorie.at(-1);
+  return {
+    id: g.id,
+    nome: g.nome,
+    link: ultima && { href: urlCategoria(ultima.id), testo: `Categoria ${ultima.data.titolo}` },
+    voci: g.opere.flatMap((o) => [
+      { id: `quadro-${o.id}`, immagine: o.data.immagine, alt: altOpera(o), titolo: o.data.titolo, href: urlOpera(o) },
+      ...o.data.dettagli.map((d, i) => ({
+        id: `quadro-${o.id}-${i + 1}`,
+        immagine: d.immagine,
+        alt: d.alt ?? `${o.data.titolo}, dettaglio ${i + 1}`,
+        titolo: `${o.data.titolo}, dettaglio`,
+        href: urlOpera(o),
+      })),
+    ]),
+  };
+}) satisfies Sezione[];
+const voci = sezioni.flatMap((s) => s.voci);
+---
+
+<BaseLayout
+  title="Tutti i quadri"
+  description={`Tutti i quadri di ${firma} in un’unica galleria, divisi per tecnica: ${sezioni.map((s) => s.nome.toLowerCase()).join(', ')}.`}
+  image={voci[0]?.immagine}
+>
+  <PageTitle title="Tutti i quadri" />
+  <Parete sezioni={sezioni} labelSezioni="Tecniche" unita={['immagine', 'immagini']} widths={[400, 610, 820, 1220]} />
+
+  <section class="altro" aria-labelledby="altro-titolo">
+    <TestaSezione id="altro-titolo" sopra="Dalle tele agli abiti" titolo="L’arte da indossare" link={{ href: URL_INDOSSARE, testo: 'Guarda lo shooting' }} />
+    <Passerella />
+  </section>
+
+  <Fragment slot="overlays">
+    {voci.map((v) => (
+      <ZoomOverlay gruppo="quadri" id={v.id} titolo={v.titolo} immagine={v.immagine} alt={v.alt} link={{ href: v.href, testo: 'Scopri l’opera' }} />
+    ))}
+  </Fragment>
+</BaseLayout>
+
+<style>
+  .altro {
+    margin-top: clamp(96px, 10vw, 180px);
+  }
+</style>

@@ -1,0 +1,314 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+
+/*
+ * La vetrina: un carosello da trascinare diviso in gruppi, con i nomi che portano al primo elemento di
+ * ognuno. La usano allo stesso modo i quadri (PasserellaOpere) e gli abiti (Passerella).
+ * Senza JavaScript: elenco che scorre, e i nomi sono ancore. Script: src/scripts/carosello.ts.
+ */
+export type Scheda = {
+  href: string;
+  sopra?: string;
+  titolo: string;
+  immagine: ImageMetadata;
+  alt: string;
+  /** Seconda foto, al passaggio del mouse. */
+  seconda?: ImageMetadata;
+};
+export type Gruppo = { id: string; nome: string; schede: Scheda[] };
+
+interface Props {
+  gruppi: Gruppo[];
+  label: string;
+  /** Nome dell'elenco dei gruppi, es. "Modelle". */
+  labelGruppi: string;
+  /** Per le frecce: "Abito" → "Abito precedente". */
+  voce: string;
+  /** Immagini intere, con le loro proporzioni (opere), invece che ritagliate a 2:3 (foto). */
+  intere?: boolean;
+  widths: number[];
+}
+const { gruppi, label, labelGruppi, voce, intere = false, widths } = Astro.props;
+const schede = gruppi.flatMap((g) => g.schede.map((s, i) => ({ ...s, gruppo: g.id, primo: i === 0 })));
+const totale = String(schede.length).padStart(2, '0');
+const rapporto = (i: ImageMetadata) => i.width / i.height;
+const foto = {
+  widths,
+  formats: ['avif', 'webp'] as ('avif' | 'webp')[],
+  fallbackFormat: 'jpg' as const,
+  loading: 'lazy' as const,
+  decoding: 'async' as const,
+};
+const sizes = (i: ImageMetadata) =>
+  intere
+    ? `(min-width: 600px) ${Math.round(440 * rapporto(i))}px, min(${Math.round(400 * rapporto(i))}px, 100vw - 40px)`
+    : '(min-width: 1025px) 320px, (min-width: 600px) 290px, 72vw';
+---
+
+{
+  schede.length > 0 && (
+    <section class:list={['passerella', { 'passerella--intere': intere }]} aria-label={label} data-carousel>
+      {gruppi.length > 1 && (
+        <nav class="passerella__nomi container" aria-label={labelGruppi}>
+          <ul role="list">
+            {gruppi.map((g) => (
+              <li>
+                <a class="h5" href={`#passerella-${g.id}`} data-vai={g.id}>
+                  <span class="brush">{g.nome}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <ul role="list" class="passerella__track" data-track tabindex="0" data-cursor="Trascina">
+        {schede.map((s) => (
+          <li
+            class="passerella__scheda"
+            id={s.primo ? `passerella-${s.gruppo}` : undefined}
+            style={intere ? `--r:${rapporto(s.immagine).toFixed(4)}` : undefined}
+            data-gruppo={s.gruppo}
+            data-reveal
+          >
+            <a href={s.href}>
+              <div class="passerella__foto">
+                <Picture src={s.immagine} alt={s.alt} sizes={sizes(s.immagine)} {...foto} />
+                {s.seconda && (
+                  <span class="passerella__seconda" aria-hidden="true">
+                    <Picture src={s.seconda} alt="" sizes={sizes(s.seconda)} {...foto} />
+                  </span>
+                )}
+              </div>
+              <p class="passerella__didascalia">
+                {s.sopra && (
+                  <>
+                    <span class="tagline">{s.sopra}</span>
+                    <span class="sr-only">: </span>
+                  </>
+                )}
+                <span class="h6">
+                  <span class="brush-inline">{s.titolo}</span>
+                </span>
+              </p>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="passerella__controlli container">
+        <button class="passerella__btn" type="button" data-prev data-magnetic aria-label={`${voce} precedente`}>
+          ←
+        </button>
+        <p class="num passerella__conta" aria-live="polite">
+          <span data-current>01</span> / {totale}
+        </p>
+        <button class="passerella__btn" type="button" data-next data-magnetic aria-label={`${voce} successiv${voce.endsWith('a') ? 'a' : 'o'}`}>
+          →
+        </button>
+        <span class="passerella__barra" aria-hidden="true">
+          <span />
+        </span>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .passerella {
+    /* come il carosello delle opere: parte dal bordo del contenitore ed esce a destra */
+    --pad: max(var(--gutter), (100% - var(--container)) / 2);
+  }
+
+  .passerella__nomi {
+    margin-bottom: clamp(24px, 2.6vw, 36px);
+  }
+
+  .passerella__nomi ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px clamp(24px, 3vw, 44px);
+  }
+
+  .passerella__nomi a {
+    display: inline-block;
+    padding-block: 8px;
+  }
+
+  .passerella__track {
+    position: relative; /* tiene dentro i testi .sr-only: altrimenti allargano la pagina */
+    display: flex;
+    gap: clamp(14px, 1.7vw, 24px);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--pad);
+    padding-inline: var(--pad);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .passerella__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .passerella__track:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .passerella__track {
+      cursor: grab;
+    }
+  }
+
+  .passerella__track:global(.is-dragging) {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+
+  .passerella__track:global(.is-dragging) a {
+    pointer-events: none;
+  }
+
+  .passerella__scheda {
+    flex: none;
+    width: 72vw;
+    scroll-snap-align: start;
+  }
+
+  .passerella__scheda a {
+    display: block;
+  }
+
+  .passerella__foto {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    background: var(--c-mat);
+  }
+
+  .passerella__foto :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .passerella__foto :global(picture) {
+    display: contents;
+  }
+
+  /* la seconda foto esiste solo dove c'è un mouse: altrove non viene nemmeno scaricata */
+  .passerella__seconda {
+    display: none;
+  }
+
+  @media (hover: hover) and (min-width: 1025px) {
+    .passerella__seconda {
+      position: absolute;
+      inset: 0;
+      display: block;
+      opacity: 0;
+      transition: opacity var(--t-med) var(--ease-out);
+    }
+
+    .passerella__scheda a:is(:hover, :focus-visible) .passerella__seconda {
+      opacity: 1;
+    }
+  }
+
+  /* opere: mai ritagliate. Tutte alla stessa altezza, larghe secondo le loro proporzioni (--r) */
+  .passerella--intere {
+    --h: clamp(260px, 48svh, 440px);
+  }
+
+  .passerella--intere .passerella__scheda {
+    width: min(calc(var(--h) * var(--r)), calc(100vw - 2 * var(--gutter)));
+  }
+
+  .passerella--intere .passerella__foto {
+    aspect-ratio: var(--r);
+  }
+
+  .passerella__didascalia {
+    display: grid;
+    gap: 4px;
+    margin: 14px 0 0;
+    text-wrap: balance;
+  }
+
+  /* frecce a sinistra: a destra le coprirebbe "Torna su" */
+  .passerella__controlli {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 22px;
+  }
+
+  .passerella__barra {
+    width: min(220px, 22vw);
+    height: 2px;
+    margin-left: 12px;
+    background: var(--c-line);
+  }
+
+  .passerella__barra span {
+    display: block;
+    height: 100%;
+    background: var(--c-text);
+    transform: scaleX(var(--p, 0));
+    transform-origin: 0 50%;
+  }
+
+  .passerella__conta {
+    margin: 0;
+    color: var(--c-text);
+  }
+
+  .passerella__btn {
+    width: 44px;
+    height: 44px;
+    font-family: var(--f-serif);
+    font-size: 1.5rem;
+    color: var(--c-text);
+  }
+
+  .passerella__btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  @media (min-width: 600px) {
+    .passerella:not(.passerella--intere) .passerella__scheda {
+      width: 290px;
+    }
+  }
+
+  @media (min-width: 1025px) {
+    .passerella:not(.passerella--intere) .passerella__scheda {
+      width: 320px;
+    }
+  }
+
+  /* la foto scivola piano nella cornice mentre la scheda attraversa lo schermo (scroll-driven, solo CSS) */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view(inline)) {
+      .passerella:not(.passerella--intere) .passerella__foto :global(img) {
+        animation: passerella-scorri linear both;
+        animation-timeline: view(inline);
+      }
+    }
+  }
+
+  @keyframes passerella-scorri {
+    from {
+      transform: scale(1.1) translateX(-4%);
+    }
+    to {
+      transform: scale(1.1) translateX(4%);
+    }
+  }
+</style>
+
+<script>
+  import '~/scripts/carosello.ts';
+</script>

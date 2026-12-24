@@ -1,0 +1,54 @@
+---
+import PageTitle from '~/components/PageTitle.astro';
+import Parete, { type Sezione } from '~/components/Parete.astro';
+import PasserellaOpere from '~/components/PasserellaOpere.astro';
+import TestaSezione from '~/components/TestaSezione.astro';
+import ZoomOverlay from '~/components/ZoomOverlay.astro';
+import { firma } from '~/config/site';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { ancoraAbito, getModelle, URL_INDOSSARE } from '~/lib/indossare';
+import { URL_QUADRI } from '~/lib/opere';
+
+/* Galleria estesa dello shooting: tutte le foto (anche le `altreFoto` degli abiti) divise per modella. */
+const sezioni = (await getModelle()).map((m) => ({
+  id: m.id,
+  nome: m.data.nome,
+  link: { href: `${URL_INDOSSARE}#${m.id}`, testo: 'I suoi abiti' },
+  voci: m.data.abiti.flatMap((a, i) =>
+    [...a.foto, ...a.altreFoto].map((f, j) => ({
+      id: `scatto-${m.id}-${i + 1}-${j + 1}`,
+      immagine: f.immagine,
+      alt: f.alt,
+      titolo: `${m.data.nome}, ${a.titolo}`,
+      href: `${URL_INDOSSARE}#${ancoraAbito(m.id, i)}`,
+    })),
+  ),
+})) satisfies Sezione[];
+const voci = sezioni.flatMap((s) => s.voci);
+---
+
+<BaseLayout
+  title="Foto dello shooting"
+  description={`Tutte le foto dello shooting “L’arte da indossare” di ${firma}, con ${sezioni.map((s) => s.nome).join(', ')}.`}
+  image={voci[0]?.immagine}
+>
+  <PageTitle title="Foto dello shooting" />
+  <Parete sezioni={sezioni} labelSezioni="Modelle" unita={['foto', 'foto']} widths={[360, 540, 760]} />
+
+  <section class="altro" aria-labelledby="altro-titolo">
+    <TestaSezione id="altro-titolo" sopra="Dove tutto nasce" titolo="I quadri" link={{ href: URL_QUADRI, testo: 'Tutti i quadri' }} />
+    <PasserellaOpere />
+  </section>
+
+  <Fragment slot="overlays">
+    {voci.map((v) => (
+      <ZoomOverlay gruppo="shooting" id={v.id} titolo={v.titolo} immagine={v.immagine} alt={v.alt} link={{ href: v.href, testo: 'Vedi l’abito' }} />
+    ))}
+  </Fragment>
+</BaseLayout>
+
+<style>
+  .altro {
+    margin-top: clamp(96px, 10vw, 180px);
+  }
+</style>
