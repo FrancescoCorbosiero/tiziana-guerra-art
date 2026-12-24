@@ -6,34 +6,37 @@ import TestaSezione from '~/components/TestaSezione.astro';
 import ZoomOverlay from '~/components/ZoomOverlay.astro';
 import { firma } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import { ancoraAbito, getModelle, URL_INDOSSARE } from '~/lib/indossare';
+import { getAbitiPerTipo, getModelle, URL_INDOSSARE } from '~/lib/indossare';
 import { URL_QUADRI } from '~/lib/opere';
 
-/* Galleria estesa dello shooting: tutte le foto (anche le `altreFoto` degli abiti) divise per modella. */
-const sezioni = (await getModelle()).map((m) => ({
-  id: m.id,
-  nome: m.data.nome,
-  link: { href: `${URL_INDOSSARE}#${m.id}`, testo: 'I suoi abiti' },
-  voci: m.data.abiti.flatMap((a, i) =>
+/* Galleria estesa dello shooting: tutte le foto (anche le `altreFoto` degli abiti) divise per tipo di capo. */
+const sezioni = (await getAbitiPerTipo()).map((g) => ({
+  id: g.id,
+  nome: g.nome,
+  link: { href: `${URL_INDOSSARE}#${g.id}`, testo: 'Nel progetto' },
+  voci: g.abiti.flatMap((a) =>
     [...a.foto, ...a.altreFoto].map((f, j) => ({
-      id: `scatto-${m.id}-${i + 1}-${j + 1}`,
+      id: `scatto-${a.ancora}-${j + 1}`,
       immagine: f.immagine,
       alt: f.alt,
-      titolo: `${m.data.nome}, ${a.titolo}`,
-      href: `${URL_INDOSSARE}#${ancoraAbito(m.id, i)}`,
+      titolo: a.titolo,
+      href: a.href,
     })),
   ),
 })) satisfies Sezione[];
+const modelle = new Intl.ListFormat('it').format((await getModelle()).map((m) => m.data.nome));
 const voci = sezioni.flatMap((s) => s.voci);
 ---
 
 <BaseLayout
   title="Foto dello shooting"
-  description={`Tutte le foto dello shooting “L’arte da indossare” di ${firma}, con ${sezioni.map((s) => s.nome).join(', ')}.`}
+  description={`Gli abiti dipinti de “L’arte da indossare” di ${firma} in tutte le foto dello shooting, indossati da ${modelle}.`}
   image={voci[0]?.immagine}
 >
-  <PageTitle title="Foto dello shooting" />
-  <Parete sezioni={sezioni} labelSezioni="Modelle" unita={['foto', 'foto']} widths={[360, 540, 760]} />
+  <PageTitle title="Foto dello shooting">
+    <p class="tagline crediti reveal" style="--delay:.35s">Gli abiti di Angelart, indossati da {modelle}</p>
+  </PageTitle>
+  <Parete sezioni={sezioni} labelSezioni="Tipi di abito" unita={['foto', 'foto']} widths={[360, 540, 760]} />
 
   <section class="altro" aria-labelledby="altro-titolo">
     <TestaSezione id="altro-titolo" sopra="Dove tutto nasce" titolo="I quadri" link={{ href: URL_QUADRI, testo: 'Tutti i quadri' }} />
@@ -48,6 +51,10 @@ const voci = sezioni.flatMap((s) => s.voci);
 </BaseLayout>
 
 <style>
+  .crediti {
+    margin: 14px 0 0;
+  }
+
   .altro {
     margin-top: clamp(96px, 10vw, 180px);
   }

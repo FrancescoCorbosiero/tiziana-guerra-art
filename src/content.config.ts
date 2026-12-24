@@ -186,7 +186,7 @@ const indossare = defineCollection({
 
 /**
  * MODELLE — una cartella per modella: src/content/indossare/<nome>/index.md + fotografie.
- * Il nome della cartella diventa l'ancora: /galleria/larte-da-indossare/#linda
+ * La cartella serve solo a tenere in ordine i file: sul sito gli abiti sono divisi per tipo di capo, non per modella.
  */
 const modelle = defineCollection({
   loader: glob({
@@ -203,6 +203,8 @@ const modelle = defineCollection({
         .array(
           z.object({
             titolo: z.string(),
+            /** Tipo di capo: divide gli abiti in sezioni, come la tecnica per i quadri. */
+            tipo: z.enum(['abiti', 'completi', 'kimono']).default('abiti'),
             /** L'opera del sito da cui nasce l'abito: compare accanto alle foto, con il link alla scheda. */
             opera: reference('opere').optional(),
             foto: z.array(z.object({ immagine: image(), alt: z.string() })).min(1),

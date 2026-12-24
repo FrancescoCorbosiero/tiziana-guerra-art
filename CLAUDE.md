@@ -92,6 +92,7 @@ docs/                   documentazione di progetto
 - **Quadri e abiti alla pari**: i due temi usano gli stessi componenti, e una novità per uno va data anche all'altro. I quadri sono il centro del sito e vengono prima.
   - `Vetrina` è il carosello a gruppi (dati da `PasserellaOpere` e `Passerella`), `Parete` la galleria estesa (`/galleria/quadri/` e `/galleria/foto/`), `TestaSezione` la loro testata;
   - i gruppi dei quadri vengono da `getOperePerTecnica()`: ogni opera sta in un solo gruppo.
+- **Nomi delle modelle**: solo menzioni discrete nei testi («Indossato da…», ringraziamenti, alt). Mai come titoli, voci di navigazione, gruppi di caroselli o gallerie: gli abiti si dividono per `tipo` di capo.
 - **Foto delle modelle**: si pubblicano solo quelle autorizzate. Per Linda soltanto le foto già presenti in `foto`: niente `altreFoto`.
 - **JavaScript**:
   - solo negli `<script>` di Astro, che diventano file esterni: la CSP non ammette script inline;

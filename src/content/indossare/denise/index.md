@@ -3,6 +3,7 @@ nome: Denise
 ordine: 3
 abiti:
   - titolo: "Abito rosso con elefanti e luna"
+    tipo: abiti
     foto:
       - immagine: ./abito-elefanti-fronte.jpg
         alt: "Denise con un abito lungo rosso: un albero, una luna dorata e due elefanti dipinti sulla gonna"
@@ -16,6 +17,7 @@ abiti:
       - immagine: ./abito-elefanti-camminata.jpg
         alt: "Denise cammina sul tappeto rosso: l’albero, la luna dorata e gli elefanti sull’abito rosso"
   - titolo: "Abito nero con pianeti"
+    tipo: abiti
     foto:
       - immagine: ./abito-pianeti-fronte.jpg
         alt: "Denise con un abito lungo nero dipinto con pianeti viola e una scia di stelle, orlo di tulle rosso"
@@ -27,6 +29,7 @@ abiti:
       - immagine: ./abito-pianeti-profilo.jpg
         alt: "Denise di tre quarti accanto allo specchio con l’abito nero dipinto con pianeti viola"
   - titolo: "Completo con ponte al tramonto"
+    tipo: completi
     foto:
       - immagine: ./completo-ponte-vicino.jpg
         alt: "Denise con top e gonna lunga stampati con un ponte e un tramonto rosso, un fiore rosso sulla spalla"
@@ -38,6 +41,7 @@ abiti:
       - immagine: ./completo-ponte-camminata.jpg
         alt: "Denise cammina nell’atelier con il completo stampato con il ponte al tramonto"
   - titolo: "Abito lungo con figura di donna"
+    tipo: abiti
     foto:
       - immagine: ./abito-ocra-cavalletto.jpg
         alt: "Denise seduta accanto a una tela sul cavalletto, con un abito monospalla color ocra, una figura di donna dipinta e un fiore rosso"
