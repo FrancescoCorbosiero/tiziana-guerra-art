@@ -8,24 +8,24 @@ import TestaSezione from '~/components/TestaSezione.astro';
 import ZoomOverlay from '~/components/ZoomOverlay.astro';
 import { site } from '~/config/site';
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import { ancoraAbito, getModelle, URL_FOTO } from '~/lib/indossare';
+import { getAbitiPerTipo, URL_FOTO } from '~/lib/indossare';
 import { inlineMarkdown } from '~/lib/inline-md';
 import { altOpera, getOpera, numero, URL_QUADRI, urlOpera } from '~/lib/opere';
 
 /*
- * L'arte da indossare: il progetto (testi in content/indossare/progetto.md) e, per ogni modella,
- * i suoi abiti. Se l'abito nasce da un'opera del sito, la tela sta accanto alle foto.
+ * L'arte da indossare: il progetto (testi in content/indossare/progetto.md) e gli abiti divisi
+ * per tipo di capo. I nomi delle modelle sono una menzione accanto all'abito, non titoli. Se l'abito nasce da un'opera del sito, la tela sta accanto alle foto.
  */
 const progetto = await getEntry('indossare', 'progetto');
 if (!progetto) throw new Error('Manca src/content/indossare/progetto.md');
 const p = progetto.data;
 
-const modelle = await Promise.all(
-  (await getModelle()).map(async (m) => ({
-    id: m.id,
-    nome: m.data.nome,
+const gruppi = await Promise.all(
+  (await getAbitiPerTipo()).map(async (g) => ({
+    id: g.id,
+    nome: g.nome,
     abiti: await Promise.all(
-      m.data.abiti.map(async (a, i) => {
+      g.abiti.map(async (a) => {
         const opera = a.opera ? await getOpera(a.opera.id) : undefined;
         // foto affiancate alla stessa altezza: ognuna è larga in proporzione al suo rapporto (--r)
         const rapporti = a.foto.map((f) => f.immagine.width / f.immagine.height);
@@ -36,17 +36,17 @@ const modelle = await Promise.all(
           const quota = Math.min((r / totale) * colonna, r * 760);
           return {
             ...f,
-            id: `foto-${m.id}-${i + 1}-${j + 1}`,
+            id: `foto-${a.ancora}-${j + 1}`,
             r,
             sizes: `(min-width: 1440px) ${Math.round(quota)}px, (min-width: 769px) ${Math.round(quota / 13)}vw, ${r > 1 || (a.foto.length % 2 === 1 && j === a.foto.length - 1) ? 'calc(100vw - 40px)' : '46vw'}`,
           };
         });
-        return { titolo: a.titolo, opera, foto, totale };
+        return { titolo: a.titolo, modella: a.modella, ancora: a.ancora, opera, foto, totale };
       }),
     ),
   })),
 );
-const tutte = modelle.flatMap((m) => m.abiti.flatMap((a) => a.foto.map((f) => ({ ...f, titolo: `${m.nome}, ${a.titolo}` }))));
+const tutte = gruppi.flatMap((g) => g.abiti.flatMap((a) => a.foto.map((f) => ({ ...f, titolo: a.titolo }))));
 
 const og = await getImage({ src: p.immagine, width: 1200, format: 'jpg' });
 const url = new URL(Astro.url.pathname, Astro.site).href;
@@ -102,15 +102,15 @@ const jsonLd = [
 
   {p.frasi.length > 0 && <Marquee frasi={p.frasi} />}
 
-  {/* con più modelle: i nomi portano alle loro foto */}
+  {/* i tipi di capo portano alle loro sezioni */}
   {
-    modelle.length > 1 && (
-      <nav class="ind-nav container" aria-label="Modelle">
+    gruppi.length > 1 && (
+      <nav class="ind-nav container" aria-label="Tipi di abito">
         <ul role="list">
-          {modelle.map((m) => (
+          {gruppi.map((g) => (
             <li>
-              <a class="btn-text" href={`#${m.id}`}>
-                <span class="brush">{m.nome}</span>
+              <a class="btn-text" href={`#${g.id}`}>
+                <span class="brush">{g.nome}</span>
               </a>
             </li>
           ))}
@@ -125,19 +125,19 @@ const jsonLd = [
   }
 
   {
-    modelle.map((m) => (
-      <section class="ind-modella container" id={m.id} aria-labelledby={`${m.id}-nome`}>
-        <header class="ind-modella__header">
+    gruppi.map((g) => (
+      <section class="ind-gruppo container" id={g.id} aria-labelledby={`${g.id}-nome`}>
+        <header class="ind-gruppo__header">
           <p class="tagline" data-reveal>
-            Indossa le opere
+            Opere da indossare
           </p>
-          <h2 class="ind-modella__nome" id={`${m.id}-nome`} data-split="lines">
-            {m.nome}
+          <h2 class="ind-gruppo__nome" id={`${g.id}-nome`} data-split="lines">
+            {g.nome}
           </h2>
         </header>
 
-        {m.abiti.map((a, i) => (
-          <article class:list={['ind-abito grid-12', { 'ind-abito--opera': a.opera }]} id={ancoraAbito(m.id, i)}>
+        {g.abiti.map((a, i) => (
+          <article class:list={['ind-abito grid-12', { 'ind-abito--opera': a.opera }]} id={a.ancora}>
             <div class="ind-abito__info">
               <p class="num" data-reveal>
                 {numero(i)}
@@ -145,6 +145,9 @@ const jsonLd = [
               <h3 class="h4 ind-abito__titolo" data-reveal>
                 {a.titolo}
               </h3>
+              <p class="tagline ind-abito__modella" data-reveal>
+                Indossato da {a.modella}
+              </p>
               {a.opera && (
                 <a class="ind-abito__opera" href={urlOpera(a.opera)} data-reveal>
                   <Picture
@@ -306,12 +309,12 @@ const jsonLd = [
     gap: 14px 40px;
   }
 
-  /* ---------- Una modella, i suoi abiti ---------- */
-  .ind-modella {
+  /* ---------- Un tipo di capo, i suoi abiti ---------- */
+  .ind-gruppo {
     margin-top: clamp(80px, 9vw, 150px);
   }
 
-  .ind-modella__nome {
+  .ind-gruppo__nome {
     margin: 6px 0 0;
     font-family: var(--f-display);
     font-weight: 700;
@@ -331,6 +334,10 @@ const jsonLd = [
 
   .ind-abito__titolo {
     margin: 8px 0 0;
+  }
+
+  .ind-abito__modella {
+    margin: 10px 0 0;
   }
 
   .ind-abito__opera {

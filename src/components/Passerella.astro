@@ -1,26 +1,19 @@
 ---
-import { ancoraAbito, getModelle, URL_INDOSSARE } from '~/lib/indossare';
+import { getAbitiPerTipo } from '~/lib/indossare';
 import Vetrina, { type Gruppo } from './Vetrina.astro';
 
-/* Gli abiti de "L'arte da indossare" in vetrina, divisi per modella. Il gemello per i quadri è PasserellaOpere. */
-const gruppi: Gruppo[] = (await getModelle()).map((m) => ({
-  id: m.id,
-  nome: m.data.nome,
-  schede: m.data.abiti.map((a, i) => {
+/* Gli abiti de "L'arte da indossare" in vetrina, divisi per tipo di capo. Il gemello per i quadri è PasserellaOpere. */
+const gruppi: Gruppo[] = (await getAbitiPerTipo()).map((g) => ({
+  id: g.id,
+  nome: g.nome,
+  schede: g.abiti.map((a) => {
     // nella scheda verticale le foto verticali: le orizzontali perderebbero metà dell'abito
     const verticali = a.foto.filter((f) => f.immagine.height > f.immagine.width);
     const [prima, seconda] = verticali.length ? verticali : a.foto;
-    return {
-      href: `${URL_INDOSSARE}#${ancoraAbito(m.id, i)}`,
-      sopra: m.data.nome,
-      titolo: a.titolo,
-      immagine: prima!.immagine,
-      alt: prima!.alt,
-      seconda: seconda?.immagine,
-    };
+    return { href: a.href, titolo: a.titolo, immagine: prima!.immagine, alt: prima!.alt, seconda: seconda?.immagine };
   }),
 }));
 ---
 
 {/* stesse larghezze della pagina dello shooting: le varianti delle foto sono già pronte */}
-<Vetrina gruppi={gruppi} label="Carosello degli abiti" labelGruppi="Modelle" voce="Abito" widths={[360, 540, 760]} />
+<Vetrina gruppi={gruppi} label="Carosello degli abiti" labelGruppi="Tipi di abito" voce="Abito" widths={[360, 540, 760]} />
